@@ -6,7 +6,7 @@
 <title>STAY SODAM | 강릉 오션뷰 부티크 호텔</title>
 <!--
   사진: Unsplash 무료 사진을 먼저 불러오고, 안 뜨면 images 폴더 사진 → 그라데이션 순서로 대신 표시됩니다.
-  ※ 스테이 소담은 과제용 가상 호텔입니다. 가격·시간·후기·주소는 모두 예시입니다.
+  ※ 스테이 소담은 과제용 가상 호텔입니다. 가격·시간·주소는 모두 예시입니다.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -366,7 +366,7 @@
   <div class="scroll"></div>
 </div>
 
-<div class="notice"><span class="chip real">실제 관광 정보</span> 경포해변 · 안목해변 커피거리 · 선교장의 주소와 운영 정보 &nbsp;·&nbsp; <span class="chip demo">가상 · 예시</span> 스테이 소담 호텔 · 객실 · 가격 · 일정 시간 · 후기 · 호텔 주소</div>
+<div class="notice"><span class="chip real">실제 관광 정보</span> 경포해변 · 안목해변 커피거리 · 선교장의 주소와 운영 정보 &nbsp;·&nbsp; <span class="chip demo">가상 · 예시</span> 스테이 소담 호텔 · 객실 · 가격 · 일정 시간 · 호텔 주소</div>
 
 <!-- 소개 -->
 <section id="about">
@@ -546,25 +546,9 @@
   <div class="inner">
     <div class="head reveal">
       <div><div class="idx">06 — Guest Reviews</div><h2 data-ko="이용 후기" data-en="Guest Reviews">이용 후기</h2></div>
-      <p>※ 과제용으로 작성한 <b>예시 후기</b>이며, 실제 투숙객의 후기가 아닙니다.</p>
+      <p>리뷰는 로그인한 회원만 쓸 수 있어요.</p>
     </div>
-    <div class="reviews reveal">
-      <div class="review">
-        <div class="stars">★★★★★</div>
-        <blockquote>“커튼을 열자마자 해가 떠오르는데, 둘 다 말없이 한참을 봤어요. 1주년 여행으로 이보다 좋을 수 없었어요.”</blockquote>
-        <div class="who"><b>Minji &amp; Junho</b>20대 커플 · 디럭스 오션 (예시)</div>
-      </div>
-      <div class="review">
-        <div class="stars">★★★★★</div>
-        <blockquote>“와인 페어링 디너가 진짜 하이라이트. 소믈리에 설명 들으면서 마시니까 와인 하나하나가 다르게 느껴졌어요.”</blockquote>
-        <div class="who"><b>Seoyeon &amp; Dohyun</b>30대 커플 · 선라이즈 테라스 (예시)</div>
-      </div>
-      <div class="review">
-        <div class="stars">★★★★☆</div>
-        <blockquote>“체크아웃하고 안목 커피거리까지 코스가 딱 좋아요. 사진 찍을 곳이 너무 많아서 휴대폰 용량이 부족했어요.”</blockquote>
-        <div class="who"><b>Yuna &amp; Hyunwoo</b>20대 커플 · 소담 스위트 (예시)</div>
-      </div>
-    </div>
+    <div class="reveal" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:56px 20px;text-align:center"><p style="margin-bottom:22px">예시 후기를 지우고, <b>실제 회원이 남긴 리뷰만</b> 보여 드리기로 했어요.</p><a class="btn" href="stay.html?id=sodam#reviews">스테이 소담 회원 리뷰 보기</a></div>
     <div class="score reveal"><span class="n">4.9</span><span class="l">/ 5.0 · 예시 평점</span></div>
   </div>
 </section>
@@ -686,8 +670,8 @@
   <div class="modal-box">
     <button class="modal-x" id="modalX" aria-label="닫기">×</button>
     <div class="eyebrow">Stay Sodam</div>
-    <h3>데모 사이트 안내</h3>
-    <p>과제용 데모 사이트이므로<br>실제 로그인은 지원하지 않습니다.</p>
+    <h3>로그인 · 예약 확인</h3>
+    <p>WAVE Local 마이페이지에서<br>로그인하고 예약을 확인할 수 있어요.</p>
     <button class="btn" id="modalOk">확인</button>
   </div>
 </div>
@@ -726,7 +710,7 @@
   // 로그인 · 예약확인 → 안내 모달
   const modal = document.getElementById('modal');
   const close = () => modal.classList.remove('open');
-  document.querySelectorAll('.demo').forEach(b => b.addEventListener('click', () => { closeDrawer(); modal.classList.add('open'); }));
+  document.querySelectorAll('button.demo').forEach(b => b.addEventListener('click', () => { location.href = b.textContent.includes('예약') ? 'mypage.html#bookings' : 'mypage.html'; }));
   document.getElementById('modalX').addEventListener('click', close);
   document.getElementById('modalOk').addEventListener('click', close);
   modal.addEventListener('click', e => { if (e.target === modal) close(); });
@@ -735,7 +719,7 @@
   // 문의 폼 (과제용이라 실제 전송은 하지 않음)
   document.getElementById('form').addEventListener('submit', e => {
     e.preventDefault();
-    document.getElementById('msg').textContent = '문의가 접수되었습니다. (과제용 페이지라 실제로 전송되지는 않아요)';
+    document.getElementById('msg').innerHTML = '이 기획전 페이지의 문의 폼은 전송되지 않아요. <a href="help.html#inquiry" style="text-decoration:underline">고객센터 1:1 문의</a>를 이용해 주세요.';
     e.target.reset();
   });
 </script>
