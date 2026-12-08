@@ -1,6 +1,6 @@
 import { boot, done, $, $$, esc, img, catalog, articleCard, qs, pager, fmtDate, D } from '../core.js';
 
-await boot({ nav: 'magazine', crumbs: [['MAGAZINE', 'magazine.html']] });
+await boot({ nav: 'magazine', crumbs: [['매거진', 'magazine.html']] });
 const arts = [...(await catalog('articles'))].sort((a, b) => b.date.localeCompare(a.date));
 let cat = D.ARTICLE_CATS[qs('cat')] ? qs('cat') : 'all', page = 1;
 const lead = arts[0];
@@ -13,8 +13,9 @@ $('#main').innerHTML = `
 </div>`;
 const PER = 6;
 function render() {
-  const l = arts.filter((a) => cat === 'all' || a.cat === cat);
-  $('#cnt').textContent = `${l.length}개 기사`;
+  const all = arts.filter((a) => cat === 'all' || a.cat === cat);
+  const l = cat === 'all' ? all.filter((a) => a.id !== lead.id) : all; /* 커버 스토리는 위에 크게 보여 주므로 전체 목록에서는 한 번만 */
+  $('#cnt').textContent = `${all.length}개 기사`;
   $('#list').innerHTML = l.length ? `<div class="grid g3">${l.slice((page - 1) * PER, page * PER).map(articleCard).join('')}</div>` : `<div class="empty"><h4>아직 이 주제의 기사가 없어요</h4><p>다른 주제를 둘러보세요.</p></div>`;
   $('#pg').innerHTML = pager(l.length, page, PER, (p) => { page = p; render(); });
   history.replaceState(null, '', `magazine.html${cat !== 'all' ? `?cat=${cat}` : ''}`);

@@ -3,7 +3,7 @@ import { reviewsBlock } from '../reviews.js';
 import { policyTable, gallery, calendar } from '../widgets.js';
 
 const sid = qs('stay'), rid = qs('room');
-await boot({ nav: 'explore', crumbs: [['EXPLORE', 'explore.html'], ['숙소', 'stays.html'], ['숙소', `stay.html?id=${sid}`], ['객실', '#']], mbar: true });
+await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['숙소', 'stays.html'], ['숙소', `stay.html?id=${sid}`], ['객실', '#']], mbar: true });
 const s = sid && (await findIn('stays', sid)); const r = s?.rooms.find((x) => x.id === rid);
 if (!r) { notFound($('#main'), '객실'); done(); }
 else {

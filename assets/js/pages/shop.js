@@ -1,6 +1,6 @@
 import { boot, done, $, $$, catalog, shopCard, qs, pager, shopStock, attachRatings, D } from '../core.js';
 
-await boot({ nav: 'shop', crumbs: [['SHOP', 'shop.html']] });
+await boot({ nav: 'shop', crumbs: [['로컬숍', 'shop.html']] });
 const items = await attachRatings([...(await catalog('shop'))], 'shop');
 let cat = D.SHOP_CATS[qs('cat')] ? qs('cat') : 'all', sort = 'rec', hideSold = false, page = 1;
 $('#main').innerHTML = `

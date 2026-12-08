@@ -1,7 +1,7 @@
 import { boot, done, $, $$, esc, D } from '../core.js';
 import { policyTable } from '../widgets.js';
 
-await boot({ crumbs: [['HELP', 'help.html'], ['약관 및 정책', 'policy.html']] });
+await boot({ crumbs: [['고객센터', 'help.html'], ['약관 및 정책', 'policy.html']] });
 $('#main').innerHTML = `
 <header class="page-head"><div><div class="k">Policies</div><h1>약관 및 <b>정책</b></h1><p>시행일 2026년 12월 7일 · 실제 운영 전 법령과 계약 조건에 맞춰 다시 검토할 예정이에요.</p></div></header>
 <div class="wrap" style="padding-bottom:90px;max-width:900px">

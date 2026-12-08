@@ -37,5 +37,5 @@ export function counter(el, { label, sub = '', value = 0, min = 0, max = 10, onC
 }
 
 export function gallery(list, max = 5) {
-  return `<div class="gallery">${list.slice(0, max).map(([src, cap], i) => img(src, cap, { eager: i === 0 }).replace('<div class="ph', `<div data-lightbox="${esc(src)}" data-cap="${esc(cap)}" role="button" tabindex="0" aria-label="${esc(cap)} 크게 보기" class="ph`)).join('')}</div>`;
+  return `<div class="gallery">${list.slice(0, max).map(([src, cap, real], i) => img(src, cap, { eager: i === 0, real: !!real }).replace('<div class="ph', `<div data-lightbox="${esc(src)}" data-cap="${esc(cap)}" role="button" tabindex="0" aria-label="${esc(cap)} 크게 보기" class="ph`)).join('')}</div>`;
 }

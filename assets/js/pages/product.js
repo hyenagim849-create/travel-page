@@ -1,9 +1,9 @@
-import { boot, done, $, $$, esc, img, catalog, findIn, qs, notFound, heartBtn, won, priceHTML, availability, productCard, drawMap, trackRecent, discountPct, D } from '../core.js';
+import { boot, done, $, $$, esc, img, catalog, findIn, qs, notFound, heartBtn, won, priceHTML, availability, productCard, drawMap, trackRecent, discountPct, D, imgMeta } from '../core.js';
 import { reviewsBlock } from '../reviews.js';
 import { policyTable, calendar, counter, gallery } from '../widgets.js';
 
 const id = qs('id');
-await boot({ nav: 'book', crumbs: [['BOOK', 'booking.html'], ['여행 상품', 'booking.html'], ['상품 상세', '#']], mbar: true });
+await boot({ nav: 'book', crumbs: [['체험 · 패스', 'booking.html'], ['여행 상품', 'booking.html'], ['상품 상세', '#']], mbar: true });
 const p = id && (await findIn('products', id));
 if (!p) { notFound($('#main'), '여행 상품'); done(); }
 else if (p.status === 'off') { $('#main').innerHTML = `<div class="err-page wrap"><h1>판매가 중지된 상품이에요</h1><p class="muted">다른 여행 상품을 둘러보세요.</p><a class="btn" style="margin-top:20px" href="booking.html">여행 상품 보기</a></div>`; done(); }
@@ -14,7 +14,7 @@ else {
   const [products, spots, stays] = await Promise.all([catalog('products'), catalog('spots'), catalog('stays')]);
   const room = p.unit === 'room' ? stays.find((s) => s.id === p.stay)?.rooms.find((r) => r.id === p.room) : null;
   const place = p.placeSpot ? spots.find((s) => s.id === p.placeSpot) : null;
-  const pics = [[p.img, p.alt], ...(p.spots || []).map((sid) => spots.find((s) => s.id === sid)).filter((s) => s?.img && s.img !== p.img).map((s) => [s.img, `${s.name} (실제 관광지)`])];
+  const pics = [[p.img, p.alt], ...(p.spots || []).map((sid) => spots.find((s) => s.id === sid)).filter((s) => s?.img && s.img !== p.img).map((s) => [s.img, `${s.name} · ${imgMeta(s.img)?.kind === 'ai' ? 'AI 콘셉트 이미지 · 실제 사진 아님' : imgMeta(s.img)?.kind === 'mood' ? '분위기 사진 · 촬영 장소 확인 전' : '실제 관광지'}`, true])];
   if (room) room.gallery.forEach(([g, c]) => { if (!pics.some(([x]) => x === g)) pics.push([g, c]); });
   const rel = products.filter((x) => x.id !== p.id && (x.type === p.type || (x.spots || []).some((s) => (p.spots || []).includes(s)))).slice(0, 3);
   const unitLabel = p.unit === 'room' ? '1실' : '1인';

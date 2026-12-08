@@ -3,7 +3,7 @@ import { reviewsBlock } from '../reviews.js';
 import { policyTable, gallery } from '../widgets.js';
 
 const id = qs('id');
-await boot({ nav: 'explore', crumbs: [['EXPLORE', 'explore.html'], ['숙소', 'stays.html'], ['숙소 상세', '#']], mbar: true });
+await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['숙소', 'stays.html'], ['숙소 상세', '#']], mbar: true });
 const s = id && (await findIn('stays', id));
 if (!s) { notFound($('#main'), '숙소'); done(); }
 else {

@@ -1,7 +1,7 @@
 import { boot, done, $, $$, esc, catalog, cart, won, qs, S, requireLogin, onUser, applyCoupon, store, genNo, nowISO, PAY_METHODS, confirmBox, saveProfile, mockHTML, D } from '../core.js';
 import { policyTable } from '../widgets.js';
 
-await boot({ nav: 'shop', crumbs: [['SHOP', 'shop.html'], ['장바구니', 'cart.html'], ['주문서 작성', '#']] });
+await boot({ nav: 'shop', crumbs: [['로컬숍', 'shop.html'], ['장바구니', 'cart.html'], ['주문서 작성', '#']] });
 const items = await catalog('shop', { includeHidden: true });
 const find = (id) => items.find((x) => x.id === id);
 const optInfo = (s, v) => s.options?.[0]?.values.find((x) => x.v === v);

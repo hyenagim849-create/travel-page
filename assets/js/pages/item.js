@@ -3,7 +3,7 @@ import { reviewsBlock } from '../reviews.js';
 import { policyTable } from '../widgets.js';
 
 const id = qs('id');
-await boot({ nav: 'shop', crumbs: [['SHOP', 'shop.html'], ['상품', '#']], mbar: true });
+await boot({ nav: 'shop', crumbs: [['로컬숍', 'shop.html'], ['상품', '#']], mbar: true });
 const s = id && (await findIn('shop', id));
 if (!s || s.status === 'off') { notFound($('#main'), '상품'); done(); }
 else {
@@ -17,13 +17,13 @@ else {
   const unit = () => s.price + addOf();
   const bizDays = (n) => { let d = today0(), k = 0; while (k < n) { d = addDays(d, 1); if (d.getDay() % 6) k++; } return d; };
   const eta = `${fmtDate(bizDays(2), true)} ~ ${fmtDate(bizDays(4), true)} 도착 예상 (테스트 기준)`;
-  const views = s.mock === 'bag' ? ['내추럴', '네이비'] : ['정면', '연출'];
+  const views = s.img ? ['AI 목업', '그래픽'] : s.mock === 'bag' ? ['내추럴', '네이비'] : ['정면', '연출'];
   $('#main').innerHTML = `
   <div class="wrap"><div class="detail two">
     <div>
       <div class="ph" id="mainView" style="aspect-ratio:1;border:1px solid var(--line)">${mockHTML(s, 0)}</div>
       <div style="display:flex;gap:8px;margin-top:10px">${views.map((v, i) => `<button class="ph" data-v="${i}" style="width:84px;aspect-ratio:1;border:1px solid ${i ? 'var(--line)' : 'var(--navy)'};padding:0" aria-label="${v} 보기">${mockHTML(s, i)}</button>`).join('')}</div>
-      <p class="small muted" style="margin-top:8px">실제 상품 사진이 아닌 목업 그래픽이에요.</p>
+      <p class="small muted" style="margin-top:8px">${s.img ? 'AI로 만든 목업 이미지와 그래픽이에요. 실제 판매 상품 사진이 아니에요.' : '실제 상품 사진이 아닌 목업 그래픽이에요.'}</p>
     </div>
     <div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><span class="chip demo">예시 상품 · 테스트 가격</span><span class="chip plain">${esc(D.SHOP_CATS[s.cat])}</span></div>

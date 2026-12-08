@@ -1,7 +1,7 @@
 import { boot, done, $, $$, esc, img, catalog, findIn, spotCard, courseCard, articleCard, stayCard, productCard, drawMap, qs, notFound, heartBtn, D } from '../core.js';
 
 const id = qs('id') || 'gangneung';
-const dest = await (async () => { await boot({ nav: 'explore', crumbs: [['EXPLORE', 'explore.html'], ['여행지', 'explore.html'], [id === 'gangneung' ? '강릉' : id, '#']] }); return findIn('destinations', id); })();
+const dest = await (async () => { await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['여행지', 'explore.html'], [id === 'gangneung' ? '강릉' : id, '#']] }); return findIn('destinations', id); })();
 const region = await findIn('regions', id);
 if (!dest) {
   if (region && region.status !== 'open') {
@@ -17,7 +17,7 @@ if (!dest) {
   const passes = products.filter((p) => p.region === id && ['pass', 'tour', 'class'].includes(p.type));
   const NAV = [['intro', '소개'], ['season', '추천 시기'], ['sights', '관광지'], ['courses', '코스'], ['map', '지도'], ['transport', '교통'], ['stays', '숙소'], ['food', '카페 · 맛집'], ['passes', '로컬 패스'], ['magazine', '매거진'], ['faq', 'FAQ']];
   $('#main').innerHTML = `
-  <section class="hero-d">${img(dest.img, dest.alt, { eager: true, pos: dest.heroPos })}
+  <section class="hero-d">${img(dest.img, dest.alt, { eager: true, pos: dest.heroPos, real: true })}
     <div class="in"><div class="k">${esc(dest.en)} · ${esc(dest.province)}</div><h1><b>${esc(dest.name)}</b> 여행 가이드</h1><p>${esc(dest.lead)}</p>
     <div class="chips on-dark"><span class="chip real">실제 관광지 ${S.length}곳</span><span class="chip">정보 확인 ${D.VERIFIED_AT}</span>${heartBtn('destination', id).replace('class="heart', 'style="position:static;width:34px;height:34px" class="heart')}</div></div></section>
   <nav class="subnav" aria-label="페이지 안 이동"><div class="wrap">${NAV.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</div></nav>
@@ -32,7 +32,7 @@ if (!dest) {
     </section>
     <section class="sec tight" id="sights">
       <div class="sec-head"><div class="no">03</div><div><div class="k">Must See</div><h2>대표 <b>관광지</b></h2></div><a class="side link" href="explore.html?tab=spots&region=${id}">관광지 전체 →</a></div>
-      <div class="grid g2" style="margin-bottom:28px">${heritage.slice(0, 2).map((s) => `<a class="card hcard" href="spot.html?id=${s.id}">${img(s.img, s.alt, { name: s.name, en: s.en })}<div class="cb"><span class="chip real" style="align-self:flex-start">실제 관광지 · 문화유산</span><h3 style="font-size:20px">${esc(s.name)}</h3><p class="d">${esc(s.summary)}</p><div class="meta">${esc(s.hours)} · ${esc(s.fee)}</div></div></a>`).join('')}</div>
+      <div class="grid g2" style="margin-bottom:28px">${heritage.slice(0, 2).map((s) => `<a class="card hcard" href="spot.html?id=${s.id}">${img(s.img, s.alt, { name: s.name, en: s.en, real: true })}<div class="cb"><span class="chip real" style="align-self:flex-start">실제 관광지 · 문화유산</span><h3 style="font-size:20px">${esc(s.name)}</h3><p class="d">${esc(s.summary)}</p><div class="meta">${esc(s.hours)} · ${esc(s.fee)}</div></div></a>`).join('')}</div>
       <div class="grid g3">${sights.filter((s) => !heritage.slice(0, 2).includes(s)).map(spotCard).join('')}</div>
     </section>
     <section class="sec tight" id="courses">

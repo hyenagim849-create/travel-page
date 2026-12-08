@@ -1,7 +1,7 @@
 import { boot, done, $, $$, esc, catalog, fmtDate, S, onUser, D } from '../core.js';
 import { policyTable } from '../widgets.js';
 
-await boot({ nav: 'help', crumbs: [['HELP', 'help.html'], ['고객센터', 'help.html']] });
+await boot({ nav: 'help', crumbs: [['고객센터', 'help.html'], ['고객센터', 'help.html']] });
 const notices = [...(await catalog('notices'))].sort((a, b) => (b.pin - a.pin) || b.date.localeCompare(a.date));
 const TABS = [['notice', '공지사항'], ['faq', '자주 묻는 질문'], ['refund', '취소 · 환불 안내'], ['inquiry', '1:1 문의']];
 $('#main').innerHTML = `

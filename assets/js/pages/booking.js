@@ -1,6 +1,6 @@
 import { boot, done, $, $$, esc, catalog, productCard, qs, availability, pager, emptyBox, ymd, today0, attachRatings, D } from '../core.js';
 
-await boot({ nav: 'book', crumbs: [['BOOK', 'booking.html'], ['여행 상품', 'booking.html']] });
+await boot({ nav: 'book', crumbs: [['체험 · 패스', 'booking.html'], ['여행 상품', 'booking.html']] });
 const products = await attachRatings([...(await catalog('products'))], 'product');
 const st = { type: qs('type') || 'all', sort: qs('sort') || 'rec', min: '', max: '', date: '', pax: '', stay: 'all', page: 1 };
 if (st.type !== 'all' && !D.PRODUCT_TYPES[st.type]) st.type = 'all';

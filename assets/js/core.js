@@ -3,7 +3,8 @@
    헤더 · 푸터 · 로그인 · 데이터 저장(Firestore / 이 기기) · 장바구니 · 찜 · 검색
    ========================================================================== */
 import * as D from './data.js';
-export { D };
+import { imgMeta } from './imgmeta.js';
+export { D, imgMeta };
 
 /* Firebase 설정 — 웹 앱 등록 시 받은 값 (공개용 값이라 사이트에 있어도 괜찮아요) */
 export const FIREBASE_CONFIG = {
@@ -56,7 +57,13 @@ export const ICON = {
 export function img(src, alt = '', o = {}) {
   const cls = o.cls || '';
   if (!src) return `<div class="ph noimg ${cls}" role="img" aria-label="${esc(o.name || alt)} — 사진 준비 중"><div class="noimg-t"><b>${esc(o.name || '')}</b><span>${esc(o.en || '')}</span><small>PHOTO COMING SOON</small></div></div>`;
-  return `<div class="ph ${cls}" data-alt="${esc(alt)}"${o.pos ? ` style="--pos:${o.pos}"` : ''}><img src="${esc(src)}" alt="${esc(alt)}" ${o.eager ? '' : 'loading="lazy"'} onerror="this.parentNode.classList.add('broken')"${o.pos ? ` style="object-position:${o.pos}"` : ''}>${o.note ? `<span class="credit">${esc(o.note)}</span>` : ''}</div>`;
+  /* 이미지 구분 표시: AI 이미지에는 항상 배지, 촬영 장소 미확인 사진은 실제 장소 자리(o.real)에서만 표시 */
+  const m = imgMeta(src);
+  const ai = m?.kind === 'ai';
+  const tag = ai ? `<span class="img-kind ai">${o.real ? 'AI 콘셉트 이미지 · 실제 장소 사진 아님' : 'AI 콘셉트 이미지'}</span>`
+    : m?.kind === 'mood' && o.real ? '<span class="img-kind">분위기 사진 · 촬영 장소 확인 전</span>' : '';
+  const lr = m?.lowres ? `<img class="lr-bg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy">` : '';
+  return `<div class="ph ${cls}${m?.lowres ? ' lowres' : ''}" data-alt="${esc(alt)}"${o.pos ? ` style="--pos:${o.pos}"` : ''}>${lr}<img src="${esc(src)}" alt="${esc(alt)}${ai ? ' (AI 콘셉트 이미지)' : ''}" ${o.eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('broken')"${o.pos ? ` style="object-position:${o.pos}"` : ''}>${tag}${o.note ? `<span class="credit">${esc(o.note)}</span>` : ''}</div>`;
 }
 
 /* ---------------- 상태 ---------------- */
@@ -344,7 +351,7 @@ export function openLogin(reason = '', mode = 'in') {
     <div class="center muted small" style="margin:16px 0">또는 이메일로</div>
     <form id="authForm" novalidate>
       ${up ? `<div class="field"><label for="aName">이름 <em>*</em></label><input class="inp" id="aName" autocomplete="name" maxlength="20"></div>` : ''}
-      <div class="field"><label for="aEmail">이메일 <em>*</em></label><input class="inp" id="aEmail" type="email" autocomplete="email"></div>
+      <div class="field"><label for="aEmail">이메일 <em>*</em></label><input class="inp" id="aEmail" type="email" name="email" autocomplete="email" spellcheck="false"></div>
       <div class="field"><label for="aPw">비밀번호 <em>*</em></label><input class="inp" id="aPw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="${up ? '6자 이상' : ''}"></div>
       ${up ? `<label class="check"><input type="checkbox" id="aAgree"><span><a class="link" href="policy.html#terms" target="_blank">이용약관</a>과 <a class="link" href="policy.html#privacy" target="_blank">개인정보처리방침</a>에 동의해요 (필수)</span></label>` : ''}
       <p class="ferr" id="aErr" role="alert"></p>
@@ -384,7 +391,7 @@ export function openLogin(reason = '', mode = 'in') {
 }
 function openReset() {
   const m = modal(`<h3>비밀번호 찾기</h3><p class="muted small" style="margin-bottom:14px">가입한 이메일로 비밀번호 재설정 메일을 보내 드려요.</p>
-    <form id="rsForm" novalidate><div class="field"><label for="rsEmail">이메일</label><input class="inp" id="rsEmail" type="email"></div><p class="ferr" id="rsErr"></p><button class="btn block">재설정 메일 보내기</button></form>
+    <form id="rsForm" novalidate><div class="field"><label for="rsEmail">이메일</label><input class="inp" id="rsEmail" type="email" name="email" autocomplete="email" spellcheck="false"></div><p class="ferr" id="rsErr"></p><button class="btn block">재설정 메일 보내기</button></form>
     <p class="small" style="margin-top:12px"><a href="#" class="link" id="rsBack">로그인으로 돌아가기</a></p>`);
   m.querySelector('#rsBack').onclick = (e) => { e.preventDefault(); openLogin(); };
   m.querySelector('#rsForm').onsubmit = async (e) => {
@@ -399,18 +406,30 @@ export function requireLogin(reason = '로그인이 필요해요.') { if (S.user
 
 /* ---------------- 헤더 · 푸터 ---------------- */
 const MENU = [
-  { k: 'explore', t: 'EXPLORE', href: 'explore.html', sub: [['전체 여행지', 'explore.html'], ['강릉 여행 가이드', 'destination.html?id=gangneung'], ['여행 코스', 'courses.html'], ['관광지', 'explore.html?tab=spots'], ['카페 · 맛집', 'explore.html?tab=food'], ['숙소', 'stays.html']] },
-  { k: 'book', t: 'BOOK', href: 'booking.html', sub: [['전체 여행 상품', 'booking.html'], ['로컬 패스', 'booking.html?type=pass'], ['당일 투어', 'booking.html?type=tour'], ['1박 2일 패키지', 'booking.html?type=package'], ['숙박 패키지', 'booking.html?type=stay'], ['체험 프로그램', 'booking.html?type=class']] },
-  { k: 'magazine', t: 'MAGAZINE', href: 'magazine.html', sub: [['최신 매거진', 'magazine.html'], ['여행지 이야기', 'magazine.html?cat=destination'], ['에디터 추천', 'magazine.html?cat=editor'], ['카페 · 맛집', 'magazine.html?cat=cafe'], ['로컬 라이프스타일', 'magazine.html?cat=lifestyle']] },
-  { k: 'shop', t: 'SHOP', href: 'shop.html', sub: [['전체 상품', 'shop.html'], ['프리미엄 가이드북', 'shop.html?cat=guide'], ['로컬 굿즈', 'shop.html?cat=goods'], ['지역 특산품', 'shop.html?cat=local'], ['장바구니', 'cart.html']] },
-  { k: 'help', t: 'HELP', href: 'help.html', sub: [['공지사항', 'help.html#notice'], ['자주 묻는 질문', 'help.html#faq'], ['취소 · 환불 안내', 'help.html#refund'], ['1:1 문의', 'help.html#inquiry']] },
+  { k: 'journeys', t: '코스', href: 'courses.html', sub: [['전체 코스', 'courses.html'], ['당일 코스', 'courses.html?days=1'], ['1박 2일 코스', 'courses.html?days=2'], ['강릉 여행 가이드', 'destination.html?id=gangneung']] },
+  { k: 'places', t: '장소', href: 'explore.html?tab=spots', sub: [['관광지', 'explore.html?tab=spots'], ['카페 · 맛집', 'explore.html?tab=food'], ['전체 여행지', 'explore.html']] },
+  { k: 'stays', t: '숙소', href: 'stays.html', sub: [['전체 숙소', 'stays.html'], ['스테이 소담 (가상)', 'stay.html?id=sodam']] },
+  { k: 'book', t: '체험 · 패스', href: 'booking.html', sub: [['전체 여행 상품', 'booking.html'], ['로컬 패스', 'booking.html?type=pass'], ['당일 투어', 'booking.html?type=tour'], ['1박 2일 패키지', 'booking.html?type=package'], ['숙박 패키지', 'booking.html?type=stay'], ['체험 프로그램', 'booking.html?type=class']] },
+  { k: 'shop', t: '로컬숍', href: 'shop.html', sub: [['전체 상품', 'shop.html'], ['프리미엄 가이드북', 'shop.html?cat=guide'], ['로컬 굿즈', 'shop.html?cat=goods'], ['지역 특산품', 'shop.html?cat=local'], ['장바구니', 'cart.html']] },
+  { k: 'magazine', t: '매거진', href: 'magazine.html', sub: [['최신 매거진', 'magazine.html'], ['여행지 이야기', 'magazine.html?cat=destination'], ['에디터 추천', 'magazine.html?cat=editor'], ['카페 · 맛집', 'magazine.html?cat=cafe'], ['로컬 라이프스타일', 'magazine.html?cat=lifestyle']] },
 ];
+const HELP_MENU = { k: 'help', t: '고객센터', href: 'help.html', sub: [['공지사항', 'help.html#notice'], ['자주 묻는 질문', 'help.html#faq'], ['취소 · 환불 안내', 'help.html#refund'], ['1:1 문의', 'help.html#inquiry']] };
+/* 상세 페이지들이 넘겨주는 nav 값('explore')을 실제 메뉴로 바꿔요 */
+function navKey(nav) {
+  if (nav !== 'explore') return nav;
+  const p = location.pathname;
+  if (/course/.test(p) || /destination/.test(p)) return 'journeys';
+  if (/stay|room/.test(p)) return 'stays';
+  return 'places';
+}
 function header(nav) {
+  nav = navKey(nav);
   return `
+  <a class="skip" href="#main">본문 바로가기</a>
   <div class="topnote">결제는 현재 <b>테스트 모드</b>예요 · 실제 결제가 진행되지 않아요 · 가상 숙소 · 상품에는 <b>가상</b> 표시가 있어요 <a href="help.html#notice">자세히</a></div>
   <header class="hd"><div class="hd-in">
+    <a href="index.html" class="logo" aria-label="WAVE Local 홈" translate="no">WAVE<i>Local</i></a>
     <nav class="gnb" aria-label="주 메뉴">${MENU.map((m) => `<div><a href="${m.href}" class="${nav === m.k ? 'on' : ''}">${m.t}</a><div class="sub">${m.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</div></div>`).join('')}</nav>
-    <a href="index.html" class="logo" aria-label="WAVE Local 홈">WAVE<i>Local</i></a>
     <div class="hd-r">
       <button class="tbtn" id="hdSearch" aria-label="통합 검색">${ICON.search}</button>
       <a class="tbtn hide-m" href="mypage.html#wishlist" aria-label="찜 목록">${ICON.heart}<span class="cnt" id="wishN" hidden>0</span></a>
@@ -421,7 +440,7 @@ function header(nav) {
   </div></header>
   <div class="drawer" id="drawer" aria-hidden="true"><div class="dim" data-dclose></div><div class="panel">
     <div class="p-hd"><a href="index.html" class="logo" style="font-size:19px">WAVE<i>Local</i></a><button class="icon-btn" data-dclose aria-label="닫기">×</button></div>
-    ${MENU.map((m) => `<details${nav === m.k ? ' open' : ''}><summary>${m.t}</summary>${m.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</details>`).join('')}
+    ${[...MENU, HELP_MENU].map((m) => `<details${nav === m.k ? ' open' : ''}><summary>${m.t}</summary>${m.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</details>`).join('')}
     <div class="p-ft" id="dAcct"></div>
   </div></div>
   <div class="search-ov" id="searchOv" role="dialog" aria-label="통합 검색"><div class="in">
@@ -435,10 +454,10 @@ function footer() {
   return `<footer class="ft on-dark"><div class="wrap">
     <div class="ft-top">
       <div><a href="index.html" class="logo">WAVE<i>Local</i></a><p style="margin-top:16px;max-width:300px">유명한 곳보다 오래 머물고 싶은 곳을,<br>빠른 여행보다 느린 하루를.</p></div>
-      <div><h4>EXPLORE</h4><a href="explore.html">전체 여행지</a><a href="courses.html">여행 코스</a><a href="stays.html">숙소</a><a href="magazine.html">매거진</a></div>
-      <div><h4>BOOK &amp; SHOP</h4><a href="booking.html">여행 상품</a><a href="shop.html">로컬 숍</a><a href="cart.html">장바구니</a><a href="search.html">통합 검색</a></div>
-      <div><h4>MY</h4><a href="mypage.html">마이페이지</a><a href="mypage.html#bookings">예약 내역</a><a href="mypage.html#orders">주문 · 배송 조회</a><a href="mypage.html#wishlist">찜 목록</a></div>
-      <div><h4>HELP</h4><a href="help.html#notice">공지사항</a><a href="help.html#faq">자주 묻는 질문</a><a href="help.html#refund">취소 · 환불 안내</a><a href="help.html#inquiry">1:1 문의</a></div>
+      <div><h4>여행</h4><a href="explore.html">전체 여행지</a><a href="courses.html">여행 코스</a><a href="stays.html">숙소</a><a href="magazine.html">매거진</a></div>
+      <div><h4>예약 · 쇼핑</h4><a href="booking.html">여행 상품</a><a href="shop.html">로컬 숍</a><a href="cart.html">장바구니</a><a href="search.html">통합 검색</a></div>
+      <div><h4>마이</h4><a href="mypage.html">마이페이지</a><a href="mypage.html#bookings">예약 내역</a><a href="mypage.html#orders">주문 · 배송 조회</a><a href="mypage.html#wishlist">찜 목록</a></div>
+      <div><h4>고객센터</h4><a href="help.html#notice">공지사항</a><a href="help.html#faq">자주 묻는 질문</a><a href="help.html#refund">취소 · 환불 안내</a><a href="help.html#inquiry">1:1 문의</a></div>
     </div>
     <div class="ft-biz"><b>${esc(B.name)}</b> · 대표 ${esc(B.ceo)} · 사업자등록번호 ${esc(B.regNo)} · 통신판매업 ${esc(B.ecomNo)} · 관광사업 ${esc(B.tourNo)}<br>${esc(B.addr)} · 고객센터 ${esc(B.tel)} · ${esc(B.hours)} · ${esc(B.email)}<br>WAVE Local은 연성대학교 호텔관광과 과제로 기획한 가상 브랜드예요. 실제 관광지 정보는 공개 관광 정보(한국관광공사 등)로 확인했고, 가상 숙소 · 상품 · 제휴사 · 사업자 정보는 예시예요.</div>
     <div class="ft-bot"><div class="pol"><a href="policy.html#terms">이용약관</a><a href="policy.html#privacy"><b style="color:#fff">개인정보처리방침</b></a><a href="policy.html#refund">취소 · 환불 규정</a><a href="admin.html">관리자</a></div>
@@ -446,7 +465,7 @@ function footer() {
   </div></footer>`;
 }
 function mnav(nav) {
-  const it = [['home', 'index.html', '홈', ICON.home], ['explore', 'explore.html', '탐색', ICON.compass], ['book', 'booking.html', '예약', ICON.ticket], ['shop', 'shop.html', '숍', ICON.bag], ['my', 'mypage.html', '마이', ICON.user]];
+  const it = [['home', 'index.html', '홈', ICON.home], ['journeys', 'courses.html', '코스', ICON.compass], ['book', 'booking.html', '예약', ICON.ticket], ['shop', 'shop.html', '숍', ICON.bag], ['my', 'mypage.html', '마이', ICON.user]];
   return `<nav class="mnav" aria-label="하단 메뉴"><div class="mnav-in">${it.map(([k, h, t, i]) => `<a href="${h}" class="${nav === k ? 'on' : ''}">${i}${t}</a>`).join('')}</div></nav>`;
 }
 export function crumbs(list) {
@@ -500,6 +519,7 @@ export function priceHTML(price, orig, unit = '') {
   return `<div class="price">${off ? `<span class="off">${off}%</span>` : ''}<b class="num">${num(price)}</b><small>원${unit ? ` / ${unit}` : ''}</small>${off ? `<s>${num(orig)}원</s>` : ''}</div>`;
 }
 export function mockHTML(s, view = 0) {
+  if (s.img && !view) return `<div class="mock photo"><img src="${esc(s.img)}" alt="${esc(s.alt || s.name)} (AI 목업 이미지)" loading="lazy" onerror="this.parentNode.classList.add('broken')"><span class="img-kind ai">AI 목업 이미지</span></div>`;
   const label = '<span class="label">목업 이미지</span>';
   if (s.mock === 'book') return `<div class="mock"><div class="book"${view ? ' style="transform:rotate(-6deg)"' : ''}><div class="t1">WAVE LOCAL</div><div class="t2">Gangneung<br>Guide</div><div class="t3">ISSUE 07</div></div>${label}</div>`;
   if (s.mock === 'bag') { const navy = view === 1; return `<div class="mock"><div class="bag" style="background:${navy ? '#1d3a52' : '#e7dccb'};border-color:${navy ? '#12283b' : '#d5c6ae'}"><span style="color:${navy ? '#c9a25d' : '#0a1926'}">WAVE<br>LOCAL</span></div>${label}</div>`; }
@@ -533,7 +553,7 @@ export function shopCard(s) {
 }
 export function spotCard(s) {
   return `<article class="card">${heartBtn('spot', s.id)}<div class="tags"><span class="chip real">실제 관광지</span></div>
-    ${img(s.img, s.alt, { name: s.name, en: s.en })}
+    ${img(s.img, s.alt, { name: s.name, en: s.en, real: true })}
     <div class="cb"><div class="meta">${esc(D.SPOT_CATS[s.cat] || '')} · ${esc(s.fee)}</div><h3>${esc(s.name)}</h3><p class="d">${esc(s.summary)}</p></div>
     <a class="cover" href="spot.html?id=${s.id}" aria-label="${esc(s.name)} 상세 보기"></a></article>`;
 }
@@ -612,7 +632,7 @@ export async function boot({ nav = '', crumbs: cr = null, mbar = false } = {}) {
   const main = $('#main');
   document.body.insertAdjacentHTML('afterbegin', header(nav));
   if (cr) main.insertAdjacentHTML('beforebegin', crumbs(cr));
-  main.insertAdjacentHTML('afterend', footer() + mnav(nav === 'my' ? 'my' : nav === 'book' ? 'book' : nav) + `<button class="totop" id="totop" aria-label="맨 위로">${ICON.up}</button>`);
+  main.insertAdjacentHTML('afterend', footer() + mnav(navKey(nav)) + `<button class="totop" id="totop" aria-label="맨 위로">${ICON.up}</button>`);
   if (mbar) document.body.classList.add('has-mbar');
   bindChrome();
   const safety = setTimeout(done, 9000);
@@ -650,6 +670,11 @@ function bindChrome() {
     if (e.target.closest('[data-login]')) { e.preventDefault(); openLogin(); return; }
     if (e.target.closest('[data-logout]')) { e.preventDefault(); await logout(); return; }
     const lb = e.target.closest('[data-lightbox]'); if (lb) { lightbox(lb.dataset.lightbox, lb.dataset.cap || ''); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const lb = e.target.closest?.('[data-lightbox]'); if (!lb) return;
+    e.preventDefault(); lightbox(lb.dataset.lightbox, lb.dataset.cap || '');
   });
   const tt = $('#totop');
   addEventListener('scroll', () => tt.classList.toggle('show', scrollY > 700), { passive: true });

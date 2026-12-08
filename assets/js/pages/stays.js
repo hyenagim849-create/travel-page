@@ -1,6 +1,6 @@
 import { boot, done, $, catalog, stayCard } from '../core.js';
 
-await boot({ nav: 'explore', crumbs: [['EXPLORE', 'explore.html'], ['숙소', 'stays.html']] });
+await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['숙소', 'stays.html']] });
 const stays = await catalog('stays');
 $('#main').innerHTML = `
 <header class="page-head"><div><div class="k">Where to Stay</div><h1>머무는 시간까지 <b>여행이 되는 숙소</b></h1><p>객실별 상세 정보와 날짜별 예약 가능 여부를 확인하고 바로 예약 요청할 수 있어요.</p></div></header>

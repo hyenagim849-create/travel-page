@@ -1,7 +1,7 @@
 import { boot, done, $, esc, qs, store, S, won, fmtDate, fmtDT, stBadge, BK_STATUS, PAY_STATUS, PAY_METHODS, requireLogin, onUser, notFound } from '../core.js';
 import { policyTable } from '../widgets.js';
 
-await boot({ nav: 'book', crumbs: [['BOOK', 'booking.html'], ['예약 완료', '#']] });
+await boot({ nav: 'book', crumbs: [['체험 · 패스', 'booking.html'], ['예약 완료', '#']] });
 const id = qs('id');
 async function render() {
   if (!S.user) { $('#main').innerHTML = `<div class="err-page wrap"><h1>로그인이 필요해요</h1><p class="muted">예약 정보는 예약한 회원만 볼 수 있어요.</p><button class="btn" data-login style="margin-top:20px">로그인</button></div>`; return; }

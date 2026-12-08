@@ -1,7 +1,7 @@
 import { boot, done, $, $$, esc, img, catalog, findIn, productCard, drawMap, qs, notFound, heartBtn, won, num, distKm, trackRecent, D } from '../core.js';
 
 const id = qs('id');
-await boot({ nav: 'explore', crumbs: [['EXPLORE', 'explore.html'], ['여행 코스', 'courses.html'], ['코스 상세', '#']], mbar: true });
+await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['여행 코스', 'courses.html'], ['코스 상세', '#']], mbar: true });
 const c = id && (await findIn('courses', id));
 if (!c) { notFound($('#main'), '여행 코스'); done(); }
 else {
@@ -17,7 +17,7 @@ else {
   let allPts = []; days.forEach((d) => d.items.forEach((it) => { if (it.pt && !allPts.some((p) => p.name === it.pt.name && p.day === d.day)) allPts.push({ ...it.pt, day: d.day, time: it.time }); }));
   const stayMin = days.reduce((s, d) => s + d.items.reduce((a, it) => a + (it.pt?.stay || 0), 0), 0);
   $('#main').innerHTML = `
-  <section class="hero-d">${img(c.img, c.alt, { eager: true })}<div class="in"><div class="k">${esc(c.en)}</div><h1><b>${esc(c.name)}</b></h1><p>${esc(c.lead)}</p>
+  <section class="hero-d">${img(c.img, c.alt, { eager: true, real: true })}<div class="in"><div class="k">${esc(c.en)}</div><h1><b>${esc(c.name)}</b></h1><p>${esc(c.lead)}</p>
     <div class="chips on-dark"><span class="chip">${c.days === 1 ? '당일' : `${c.days - 1}박 ${c.days}일`}</span><span class="chip">${esc(c.theme)}</span><span class="chip">${esc(c.style)}</span><span class="chip real">실제 관광지 동선</span></div></div></section>
   <nav class="subnav"><div class="wrap">${[['overview', '코스 소개'], ['plan', '일정'], ['mapsec', '지도 · 동선'], ['budget', '예상 경비'], ['packing', '준비물'], ['rain', '우천 시'], ['related', '관련 상품']].map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</div></nav>
   <div class="wrap"><div class="detail">

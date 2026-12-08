@@ -1,103 +1,183 @@
-import { boot, done, $, esc, img, catalog, productCard, courseCard, articleCard, stayCard, shopCard, store, toast, siteMeta, D } from '../core.js';
+/* WAVE Local — 메인 홈 (2026-12 트렌드 개편)
+   흐름: 코스를 고르고 → 그 길 위의 숙소·체험을 예약 요청 → 장소·이야기 → 로컬숍
+   기능(찜·장바구니·뉴스레터 저장·로그인·검색)은 공통 엔진(core.js)을 그대로 써요. */
+import { boot, done, $, $$, esc, img, catalog, store, toast, siteMeta, D, heartBtn, priceHTML, mockHTML, fmtDate, shopStock, discountPct } from '../core.js';
 
 await boot({ nav: 'home' });
-const [regions, products, courses, articles, stays, shop, meta] = await Promise.all([catalog('regions'), catalog('products'), catalog('courses'), catalog('articles'), catalog('stays'), catalog('shop'), siteMeta()]);
-const spots = await catalog('spots');
+const [products, courses, articles, stays, shop, spots, meta] = await Promise.all([
+  catalog('products'), catalog('courses'), catalog('articles'), catalog('stays'), catalog('shop'), catalog('spots'), siteMeta(),
+]);
+
+const spotById = Object.fromEntries(spots.map((s) => [s.id, s]));
+const stayById = Object.fromEntries(stays.map((s) => [s.id, s]));
+const prodById = Object.fromEntries(products.map((p) => [p.id, p]));
+const lead = courses.find((c) => c.id === 'gn-slow-1n2d') || courses[0];
+const stops = (c) => (c?.plan || []).flatMap((d) => d.items.map((it) => ({ day: d.day, time: it.time, name: it.spot ? spotById[it.spot]?.name : it.stayRef ? stayById[it.stayRef]?.name : it.place, id: it.spot }))).filter((x) => x.name);
+const verified = (() => { const [y, m, d] = D.VERIFIED_AT.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; })();
+
+/* ---------- 카드 ---------- */
+const journeyCard = (c, i) => {
+  const st = stops(c).filter((x) => x.id);
+  const names = [...new Set(st.map((x) => x.name.split(' · ')[0]))];
+  const bookable = (c.products || []).filter((id) => prodById[id]).length + (c.days > 1 && stays.length ? 1 : 0);
+  return `<article class="h-jcard${i === 0 ? ' is-lead' : ''}">
+    ${heartBtn('course', c.id)}
+    <a class="h-jcard-link" href="course.html?id=${c.id}" aria-label="${esc(c.name)} 코스 보기">
+      <div class="h-jcard-img">${img(c.img, c.alt, { real: true })}<span class="h-pill">${c.days === 1 ? '당일' : `${c.days - 1}박 ${c.days}일`}</span></div>
+      <div class="h-jcard-body">
+        <h3>${esc(c.name)}</h3>
+        <ol class="h-route" aria-label="들르는 곳">${names.slice(0, 4).map((n) => `<li>${esc(n)}</li>`).join('')}${names.length > 4 ? `<li class="more">외 ${names.length - 4}곳</li>` : ''}</ol>
+        <p class="h-jcard-foot">${esc(c.style)}<span>예약 가능한 숙소·체험 ${bookable}개</span></p>
+      </div>
+    </a>
+  </article>`;
+};
+const placeCard = (s) => `<article class="h-place" data-cat="${s.cat}">
+  ${heartBtn('spot', s.id)}
+  <a href="spot.html?id=${s.id}" aria-label="${esc(s.name)} 상세 보기">
+    <div class="h-place-img">${img(s.img, s.alt, { name: s.name, en: s.en, real: true })}</div>
+    <h3>${esc(s.name)}</h3>
+    <p>${esc(D.SPOT_CATS[s.cat] || '')}<span>${esc(s.fee.split(' (')[0].split(' · ')[0])}</span></p>
+  </a>
+</article>`;
+const bookRow = (p) => `<a class="h-brow" href="product.html?id=${p.id}">
+  <div class="h-brow-img">${img(p.img, p.alt)}</div>
+  <div class="h-brow-t"><span class="h-tag">가상 상품</span><h4>${esc(p.name)}</h4>${priceHTML(p.price, p.orig, p.unit === 'room' ? '1실' : '1인')}</div>
+</a>`;
+const storyRow = (a) => `<a class="h-srow" href="article.html?id=${a.id}">
+  <div class="h-srow-img">${img(a.img, a.alt)}</div>
+  <div><span class="h-meta">${esc(D.ARTICLE_CATS[a.cat] || '')} · ${fmtDate(a.date, false)}</span><h4>${esc(a.title)}</h4></div>
+</a>`;
+const shopTile = (s) => {
+  const stock = shopStock(s);
+  return `<article class="h-shop">
+    ${heartBtn('shop', s.id)}
+    <a href="item.html?id=${s.id}" aria-label="${esc(s.name)} 상세 보기">
+      <div class="h-shop-img ph">${mockHTML(s)}${stock <= 0 ? '<div class="soldout-veil">SOLD OUT</div>' : ''}</div>
+      <span class="h-tag">예시 상품</span><h3>${esc(s.name)}</h3>${priceHTML(s.price, s.orig)}
+    </a>
+  </article>`;
+};
+
+/* ---------- 데이터 고르기 ---------- */
+const st0 = stays[0];
+const leadProducts = (lead?.products || []).map((id) => prodById[id]).filter(Boolean).slice(0, 3);
+const otherProducts = products.filter((p) => !leadProducts.includes(p)).slice(0, 3 - leadProducts.length);
+const bookList = [...leadProducts, ...otherProducts];
+/* 홈 한 화면에서 같은 사진이 두 번 나오지 않게: 위 섹션에서 쓴 사진은 이야기 목록에서 건너뛰어요 */
+const HERO_IMG = 'images/sea-pink.jpg';
+const usedImg = new Set([HERO_IMG, ...courses.map((c) => c.img), st0?.img, ...bookList.map((p) => p.img), ...spots.slice(0, 8).map((s) => s.img)].filter(Boolean));
+const freshStories = articles.filter((a) => !a.img || !usedImg.has(a.img));
+const story = freshStories[0];
+const storyList = freshStories.slice(1, 4);
+const ticket = stops(lead).slice(0, 5);
+const PLACE_TABS = [['all', '전체'], ['beach', '바다'], ['heritage', '고택·문화유산'], ['cafe', '카페'], ['food', '맛집'], ['market', '시장']].filter(([k]) => k === 'all' || spots.some((s) => s.cat === k));
 
 $('#main').innerHTML = `
-<section class="hero-home" id="top"><div class="wrap">
-  <div class="mcover">
-    ${img('images/gyeongpo-pine.jpg', '경포해변 옆 소나무 숲길', { cls: 'cover-ph', eager: true, pos: 'center 60%' })}
-    <div class="cover-t">
-      <div>
-        <div class="kicker">Local Lifestyle Magazine &amp; Travel</div>
-        <h1>바다 마을에서<br>보내는 <b>느린 하루</b></h1>
-        <p>${esc(meta.heroText || '유명한 곳보다 오래 머물고 싶은 곳을, 빠른 여행보다 느린 하루를. 웨이브 로컬이 이번 달 고른 여행지는 강릉이에요.')}</p>
-        <div class="ctas"><a class="btn" href="destination.html?id=gangneung">강릉 여행 가이드 <span class="arr">→</span></a><a class="btn line" href="courses.html">추천 코스 보기</a></div>
-      </div>
-      <div class="cover-meta"><div><b class="num">${spots.length}</b>확인한 실제 장소</div><div><b class="num">${courses.length}</b>에디터 코스</div><div><b class="num">07</b>이번 호 · 강릉</div></div>
-    </div>
+<section class="h-hero" aria-labelledby="hTitle"><div class="wrap h-hero-in">
+  <div class="h-hero-copy">
+    <p class="h-hero-kicker"><span class="dot" aria-hidden="true"></span>이번 달 여행지 · 강릉</p>
+    <h1 id="hTitle">강릉, 걸어 본 길만<br>소개해요</h1>
+    <p class="h-hero-lead">${esc(meta.heroText || '에디터가 직접 다녀온 코스를 고르고, 그 길 위의 숙소와 체험까지 한 번에 예약 요청하세요.')}</p>
+    <form class="h-plan" id="planForm" aria-label="코스 찾기">
+      <fieldset><legend class="sr">여행 기간</legend>
+        <label><input type="radio" name="days" value="1"><span>당일</span></label>
+        <label><input type="radio" name="days" value="2" checked><span>1박 2일</span></label>
+      </fieldset>
+      <button type="submit" class="h-btn">코스 찾기</button>
+    </form>
+    <p class="h-hero-note">장소 정보는 ${verified}에 다시 확인했어요. 숙소·체험은 가상 상품이라 예약 요청만 접수돼요.</p>
   </div>
-  <div class="quick">
-    <a href="explore.html"><span><b>여행지 찾기</b><small>지역 · 관광지 · 맛집</small></span><span class="arr">→</span></a>
-    <a href="booking.html"><span><b>여행 상품 예약</b><small>패스 · 투어 · 패키지</small></span><span class="arr">→</span></a>
-    <a href="stays.html"><span><b>숙소</b><small>객실 · 요금 · 예약</small></span><span class="arr">→</span></a>
-    <a href="shop.html"><span><b>로컬 숍</b><small>가이드북 · 굿즈</small></span><span class="arr">→</span></a>
+  <div class="h-hero-visual">
+    ${img(HERO_IMG, '해 질 녘 바다로 밀려오는 파도', { cls: 'h-hero-ph', eager: true, pos: 'center 60%', real: true })}
+    ${lead ? `<a class="h-ticket" href="course.html?id=${lead.id}">
+      <span class="h-ticket-k">에디터 코스</span>
+      <strong>${esc(lead.name)}</strong>
+      <ol>${ticket.map((t) => `<li><time>${t.day > 1 ? '둘째 날 ' : ''}${esc(t.time)}</time><span>${esc(t.name)}</span></li>`).join('')}</ol>
+      <span class="h-ticket-go">코스 자세히 보기</span>
+    </a>` : ''}
   </div>
 </div></section>
 
-<section class="sec dark on-dark" id="feature"><div class="wrap">
-  <div class="sec-head"><div class="no">01</div><div><div class="k">This Month's Pick</div><h2>이달의 여행지, <b>강릉</b></h2></div><div class="side">Issue 07 · 바다와 고택, 커피 향이 한 도시에</div></div>
-  <div class="feature">
-    <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/qOWrN9LDvO0?rel=0" title="WAVE Local 브랜드 필름" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<section class="h-sec" id="journeys" aria-labelledby="jTitle"><div class="wrap">
+  <header class="h-head"><div><h2 id="jTitle">이번 달 에디터 코스</h2><p>이동이 짧은 순서로 묶고, 시간표와 우천 시 대안까지 적어 두었어요.</p></div><a class="h-more" href="courses.html">코스 전체 보기</a></header>
+  <div class="h-jrow" tabindex="0" aria-label="코스 목록, 옆으로 넘겨 보세요">${courses.map(journeyCard).join('')}</div>
+</div></section>
+
+<section class="h-sec" id="book" aria-labelledby="bTitle"><div class="wrap">
+  <div class="h-book">
+    <header class="h-head"><div><h2 id="bTitle">코스 위에서 바로 예약하기</h2><p>${lead ? `‘${esc(lead.name)}’에 들어 있는 숙소와 체험이에요.` : '코스에 들어 있는 숙소와 체험이에요.'}</p></div><a class="h-more" href="booking.html">체험 · 패스 전체</a></header>
+    <div class="h-book-grid">
+      ${st0 ? `<a class="h-stay" href="stay.html?id=${st0.id}">
+        <div class="h-stay-img">${img(st0.img, st0.alt)}</div>
+        <div class="h-stay-t"><span class="h-tag">가상 숙소</span><h3>${esc(st0.name)}</h3><p>${esc(st0.lead)}</p>
+          <div class="h-stay-foot">${priceHTML(Math.min(...st0.rooms.map((r) => r.price)), 0, '1박 최저')}<span class="h-btn sm">날짜 고르기</span></div></div>
+      </a>` : ''}
+      <div class="h-blist">${bookList.map(bookRow).join('')}</div>
+    </div>
+    <p class="h-fine">결제는 테스트 모드예요. 예약하면 요청이 접수되고, 실제 결제는 진행되지 않아요.</p>
+  </div>
+</div></section>
+
+<section class="h-sec" id="places" aria-labelledby="pTitle"><div class="wrap">
+  <header class="h-head"><div><h2 id="pTitle">확인한 강릉의 장소</h2><p>주소·운영시간·요금을 공개 관광 정보로 확인했어요. 사진이 확인되지 않은 곳은 그렇게 표시했어요.</p></div><a class="h-more" href="explore.html?tab=spots">장소 전체 보기</a></header>
+  <div class="h-chips" role="tablist" aria-label="장소 종류">${PLACE_TABS.map(([k, t], i) => `<button type="button" role="tab" data-pc="${k}" aria-selected="${i === 0}">${t}</button>`).join('')}</div>
+  <div class="h-places" id="placeGrid">${spots.slice(0, 8).map(placeCard).join('')}</div>
+</div></section>
+
+<section class="h-sec h-film" aria-labelledby="fTitle"><div class="wrap"><div class="h-film-in">
+  <div class="h-film-v"><iframe src="https://www.youtube-nocookie.com/embed/qOWrN9LDvO0?rel=0" title="WAVE Local 브랜드 필름 (32초)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <div class="h-film-t">
+    <h2 id="fTitle">32초로 먼저 보는 강릉</h2>
+    <p>경포의 소나무 숲, 안목의 커피, 300년 고택까지. 서울역에서 KTX로 약 2시간이고, 해변과 호수와 고택이 차로 20분 안에 모여 있어요.</p>
+    <div class="h-film-links"><a class="h-btn light" href="destination.html?id=gangneung">강릉 여행 가이드</a><a class="h-link light" href="promo.html">시네마틱 영상</a><a class="h-link light" href="tour.html">스테이 소담 기획전</a></div>
+    <p class="h-credit">음악 Aomori Wings — The Mini Vandals (YouTube 오디오 보관함) · 사진 Pexels, 직접 준비한 사진</p>
+  </div>
+</div></div></section>
+
+<section class="h-sec" id="stories" aria-labelledby="sTitle"><div class="wrap">
+  <header class="h-head"><div><h2 id="sTitle">강릉에서 들은 이야기</h2><p>코스에 담지 못한 장소의 사연을 적었어요.</p></div><a class="h-more" href="magazine.html">이야기 전체 보기</a></header>
+  <div class="h-stories">
+    ${story ? `<a class="h-story" href="article.html?id=${story.id}"><div class="h-story-img">${img(story.img, story.alt)}</div>
+      <span class="h-meta">${esc(D.ARTICLE_CATS[story.cat] || '')} · ${fmtDate(story.date, false)}</span><h3>${esc(story.title)}</h3><p>${esc(story.lead)}</p></a>` : ''}
+    <div class="h-slist">${storyList.map(storyRow).join('')}</div>
+  </div>
+</div></section>
+
+<section class="h-sec" id="shop" aria-labelledby="shTitle"><div class="wrap">
+  <header class="h-head"><div><h2 id="shTitle">여행을 가져가는 법</h2><p>가이드북과 지역 굿즈예요. 지금은 판매 전 예시 상품이에요.</p></div><a class="h-more" href="shop.html">로컬숍 둘러보기</a></header>
+  <div class="h-shops">${shop.slice(0, 4).map(shopTile).join('')}</div>
+</div></section>
+
+<section class="h-sec" id="newsletter" aria-labelledby="nTitle"><div class="wrap">
+  <div class="h-news">
+    <div><h2 id="nTitle">매달 첫 주, 새 코스를 메일로</h2><p>한 달에 한 번, 에디터가 새로 걸어 본 코스를 보내 드려요.</p></div>
     <div>
-      <div class="kicker">Brand Film · 32 sec</div>
-      <h3 style="font-weight:300;font-size:30px;line-height:1.4;margin:12px 0 16px">경포의 소나무 숲, 안목의 커피,<br><b style="font-weight:600">300년 고택</b>까지</h3>
-      <p style="color:rgba(255,255,255,.72)">강릉은 서울역에서 KTX로 약 2시간. 해변과 호수, 고택과 시장이 차로 20분 안에 모여 있어 1박 2일 여행지로 꼽혀요.</p>
-      <div class="chips" style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 26px"><span class="chip real">실제 관광지 ${spots.length}곳</span><span class="chip">정보 확인 ${D.VERIFIED_AT}</span></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" href="destination.html?id=gangneung">강릉 종합 가이드 <span class="arr">→</span></a><a class="btn line" href="tour.html">스테이 소담 기획전</a><a class="btn line" href="promo.html">시네마틱 영상 ▶</a></div>
-      <p class="small" style="margin-top:16px;color:rgba(255,255,255,.45)">Music: Aomori Wings — The Mini Vandals (YouTube 오디오 보관함) · Photo: Pexels · 직접 준비한 사진</p>
+      <form id="newsForm" novalidate><input type="email" id="newsEmail" name="email" autocomplete="email" spellcheck="false" placeholder="예: name@example.com" aria-label="이메일 주소" required><button type="submit">구독하기</button></form>
+      <label class="check small h-agree"><input type="checkbox" id="newsAgree"><span>뉴스레터 발송을 위한 이메일 수집에 동의해요</span></label>
+      <p class="small" id="newsMsg" role="status">신청 목록은 저장되지만, 메일 발송 서비스는 아직 연결 전이에요.</p>
     </div>
   </div>
-</div></section>
-
-<section class="sec" id="pass"><div class="wrap">
-  <div class="sec-head"><div class="no">02</div><div><div class="k">Popular Travel Products</div><h2>인기 <b>여행 상품</b></h2></div><a class="side link" href="booking.html">전체 상품 보기 →</a></div>
-  <div class="grid g3">${products.slice(0, 6).map((p) => productCard(p)).join('')}</div>
-  <p class="small muted" style="margin-top:18px">모든 여행 상품은 가상 상품이며 가격 · 잔여 수량은 테스트 데이터예요. 예약은 접수되지만 결제는 테스트 모드로 진행되지 않아요.</p>
-</div></section>
-
-<section class="sec tint" id="course"><div class="wrap">
-  <div class="sec-head"><div class="no">03</div><div><div class="k">Editor's Course</div><h2>에디터가 걸어 본 <b>추천 코스</b></h2></div><a class="side link" href="courses.html">모든 코스 →</a></div>
-  <div class="grid g3">${courses.map(courseCard).join('')}</div>
-</div></section>
-
-<section class="sec" id="magazine"><div class="wrap">
-  <div class="sec-head"><div class="no">04</div><div><div class="k">Local Magazine</div><h2>로컬 <b>매거진</b></h2></div><a class="side link" href="magazine.html">매거진 전체 →</a></div>
-  <div class="grid g3">${articles.slice(0, 3).map(articleCard).join('')}</div>
-</div></section>
-
-<section class="sec ivory" id="stays"><div class="wrap">
-  <div class="sec-head"><div class="no">05</div><div><div class="k">Where to Stay</div><h2>머무는 시간까지 <b>여행이 되는 숙소</b></h2></div><a class="side link" href="stays.html">숙소 전체 →</a></div>
-  <div class="grid g2">${stays.map(stayCard).join('')}
-    <div class="card" style="justify-content:center;align-items:center;text-align:center;padding:40px;background:var(--sand2)"><div class="kicker">Partner Wanted</div><h3 style="margin:10px 0 8px">제휴 숙소를 모집하고 있어요</h3><p class="d">부티크 호텔 · 독채 · 한옥 스테이 사장님의 제휴 문의를 기다려요.</p><a class="btn line sm" style="margin-top:16px" href="help.html#inquiry">제휴 문의하기</a></div>
-  </div>
-</div></section>
-
-<section class="sec" id="shop"><div class="wrap">
-  <div class="sec-head"><div class="no">06</div><div><div class="k">Local Shop</div><h2>여행을 오래 기억하는 <b>로컬 숍</b></h2></div><a class="side link" href="shop.html">숍 전체 →</a></div>
-  <div class="grid g4 keep2">${shop.slice(0, 4).map(shopCard).join('')}</div>
-</div></section>
-
-<section class="sec tint" id="explore"><div class="wrap">
-  <div class="sec-head"><div class="no">07</div><div><div class="k">Destinations</div><h2>한 달에 한 도시, <b>다음 여행지</b></h2></div><a class="side link" href="explore.html">전체 여행지 →</a></div>
-  <div class="grid g5">${regions.map((r) => r.status === 'open'
-    ? `<a class="card region-card" href="destination.html?id=${r.id}">${img(r.img, r.alt)}<div class="ov"><span>${esc(r.issue)}</span><b>${esc(r.name)}</b><small>${esc(r.tagline)}</small></div></a>`
-    : `<div class="card region-card" aria-label="${esc(r.name)} 오픈 예정">${img(null, '', { name: r.name, en: r.en })}<div class="ov on-dark" style="background:none;justify-content:flex-end"><span class="chip" style="align-self:flex-start">오픈 예정</span></div></div>`).join('')}</div>
-</div></section>
-
-<section class="sec" id="about"><div class="wrap">
-  <div class="sec-head"><div class="no">08</div><div><div class="k">About WAVE Local</div><h2>로컬의 파도를 <b>기록하는 플랫폼</b></h2></div><div class="side">가상 브랜드 · 과제 기획</div></div>
-  <div class="grid g3">
-    <div><div class="kicker">One city, one month</div><h3 class="h3" style="margin-top:8px">한 달에 한 도시</h3><p class="muted">매달 한 지역을 골라 그 동네의 바다와 골목, 카페와 시장을 깊게 들여다보고 코스와 상품으로 엮어요.</p></div>
-    <div><div class="kicker">Checked information</div><h3 class="h3" style="margin-top:8px">확인한 정보만</h3><p class="muted">관광지 주소 · 운영시간 · 요금은 공개 관광 정보로 확인해 적고 확인 날짜를 남겨요. 가상 숙소 · 상품에는 따로 표시를 붙여요.</p></div>
-    <div><div class="kicker">Local partners</div><h3 class="h3" style="margin-top:8px">지역과 함께</h3><p class="muted">지역 숙소 · 카페 · 공방과 여행자를 연결하고, 예약 수수료로 운영해요. 현재 제휴사는 모두 가상이에요.</p></div>
-  </div>
-</div></section>
-
-<section class="sec news" id="newsletter"><div class="wrap in">
-  <div><div class="kicker">Newsletter</div><h2 style="font-weight:300;font-size:32px;line-height:1.35;margin-top:8px">매달 첫 주, <b style="font-weight:600">새로운 로컬</b>을<br>메일로 받아 보세요</h2></div>
-  <div><form id="newsForm" novalidate><input type="email" id="newsEmail" placeholder="이메일 주소" aria-label="이메일 주소" required><button type="submit">SUBSCRIBE</button></form>
-  <label class="check small" style="color:rgba(255,255,255,.7);margin-top:12px"><input type="checkbox" id="newsAgree"><span>뉴스레터 발송을 위한 이메일 수집에 동의해요</span></label>
-  <p class="small" id="newsMsg" style="color:rgba(255,255,255,.6);margin-top:8px">신청 목록은 저장되지만, 메일 발송 서비스는 아직 연결 전이에요. 첫 호를 준비하고 있어요.</p></div>
 </div></section>`;
 
+/* 히어로 플래너 → 코스 목록 (기간 필터) */
+$('#planForm').onsubmit = (e) => { e.preventDefault(); const d = new FormData(e.target).get('days'); location.href = `courses.html?days=${d}`; };
+
+/* 장소 종류 필터 */
+$$('[data-pc]').forEach((b) => (b.onclick = () => {
+  const k = b.dataset.pc; $$('[data-pc]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  const list = spots.filter((s) => k === 'all' || s.cat === k).slice(0, 8);
+  $('#placeGrid').innerHTML = list.map(placeCard).join('');
+}));
+
+/* 뉴스레터 (기존 저장 방식 그대로) */
 $('#newsForm').onsubmit = async (e) => {
   e.preventDefault();
   const email = $('#newsEmail').value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return toast('이메일 주소를 확인해 주세요.');
-  if (!$('#newsAgree').checked) return toast('이메일 수집에 동의해 주세요.');
+  if (!/^\S+@\S+\.\S+$/.test(email)) { toast('이메일 주소를 확인해 주세요.'); $('#newsEmail').focus(); return; }
+  if (!$('#newsAgree').checked) { toast('이메일 수집에 동의해 주세요.'); $('#newsAgree').focus(); return; }
   try { await store.add('subscribers', { email, source: 'home' }); $('#newsMsg').textContent = '신청 목록에 저장했어요. 메일 발송이 연결되면 첫 호를 보내 드릴게요.'; $('#newsEmail').value = ''; }
   catch { toast('지금은 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
 };
+document.body.classList.add('h-ready');
 done();

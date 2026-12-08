@@ -1,6 +1,6 @@
 import { boot, done, $, $$, esc, img, catalog, spotCard, courseCard, drawMap, qs, D } from '../core.js';
 
-await boot({ nav: 'explore', crumbs: [['EXPLORE', 'explore.html'], ['전체 여행지', 'explore.html']] });
+await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['전체 여행지', 'explore.html']] });
 const [regions, spots, courses] = await Promise.all([catalog('regions'), catalog('spots'), catalog('courses')]);
 const TABS = { regions: '여행지', spots: '관광지', food: '카페 · 맛집 · 시장', courses: '여행 코스' };
 let tab = TABS[qs('tab')] ? qs('tab') : 'regions';

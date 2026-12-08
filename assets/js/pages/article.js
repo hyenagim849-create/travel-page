@@ -1,7 +1,7 @@
 import { boot, done, $, esc, img, catalog, findIn, qs, notFound, articleCard, spotCard, fmtDate, toast, heartBtn, D } from '../core.js';
 
 const id = qs('id');
-await boot({ nav: 'magazine', crumbs: [['MAGAZINE', 'magazine.html'], ['기사', '#']] });
+await boot({ nav: 'magazine', crumbs: [['매거진', 'magazine.html'], ['기사', '#']] });
 const a = id && (await findIn('articles', id));
 if (!a) { notFound($('#main'), '기사'); done(); }
 else {

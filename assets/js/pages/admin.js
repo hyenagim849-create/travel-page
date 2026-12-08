@@ -98,6 +98,7 @@ const V = {
       <div class="panel"><h3 class="h3" style="font-size:17px">Firestore 콘텐츠 현황</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>컬렉션</th><th class="r">DB 문서 수</th><th class="r">기본 데이터</th></tr></thead><tbody>${CATALOG_TYPES.map((t) => `<tr><td>${t}</td><td class="r num">${counts[t]}</td><td class="r num">${(D[{ regions: 'REGIONS', destinations: 'DESTINATIONS', spots: 'SPOTS', courses: 'COURSES', stays: 'STAYS', products: 'PRODUCTS', shop: 'SHOP', articles: 'ARTICLES', partners: 'PARTNERS', coupons: 'COUPONS', notices: 'NOTICES' }[t]] || []).length}</td></tr>`).join('')}</tbody></table></div>
         <p class="small muted" style="margin:12px 0">DB가 비어 있는 컬렉션은 사이트가 기본 데이터(assets/js/data.js)를 보여 줘요. 관리자 화면에서 수정하려면 먼저 초기 데이터를 DB에 올려 주세요.</p>
         <button class="btn" id="seed">비어 있는 컬렉션에 초기 데이터 올리기</button> <button class="btn danger sm" id="seedAll">전체 덮어쓰기</button></div>
+      <div class="panel"><h3 class="h3" style="font-size:17px">기본 이미지 동기화</h3><p class="small muted" style="margin-bottom:12px">assets/js/data.js에 새로 넣은 이미지 경로(사진 · 설명 · 갤러리)만 DB에 반영해요. 이름 · 가격 · 설명 같은 다른 내용은 바꾸지 않아요. 이미지 파일을 새로 올린 뒤 한 번 눌러 주세요.</p><button class="btn" id="syncImg">이미지만 동기화</button></div>
       <div class="panel"><h3 class="h3" style="font-size:17px">권한 구조</h3><ul class="bul"><li><b>고객</b> — 본인 예약 · 주문 · 리뷰 · 문의만 읽고 쓸 수 있어요.</li><li><b>제휴사</b> — 연결된 제휴사의 예약만 보고 상태 메모를 남길 수 있어요.</li><li><b>관리자</b> — 전체 데이터 관리. 첫 관리자는 Firebase 콘솔의 users 문서에서 role을 admin으로 바꿔 지정해요.</li></ul><p class="small muted">권한은 화면이 아니라 Firestore 보안 규칙(firestore.rules)이 서버에서 확인해요.</p></div>`;
     const seed = async (overwrite) => { if (overwrite && !(await confirmBox('전체 덮어쓰기', 'DB의 콘텐츠를 기본 데이터로 모두 덮어써요. 관리자 화면에서 고친 내용이 사라질 수 있어요.', '덮어쓰기', true))) return;
       let n = 0; try { for (const t of CATALOG_TYPES) { if (!overwrite && counts[t] > 0) continue; const list = D[{ regions: 'REGIONS', destinations: 'DESTINATIONS', spots: 'SPOTS', courses: 'COURSES', stays: 'STAYS', products: 'PRODUCTS', shop: 'SHOP', articles: 'ARTICLES', partners: 'PARTNERS', coupons: 'COUPONS', notices: 'NOTICES' }[t]] || [];
@@ -105,6 +106,22 @@ const V = {
       } catch (e) { console.error(e); clearCatalogCache(); modal(`<h3>일부만 올라갔어요</h3><p class="muted">${n}개를 올린 뒤 멈췄어요. 오류: ${esc(e.code || e.message || e)}</p>`); return; }
       clearCatalogCache(); toast(`${n}개 문서를 올렸어요.`); V.setup(); };
     $('#seed').onclick = () => seed(false); $('#seedAll').onclick = () => seed(true);
+    $('#syncImg').onclick = async () => {
+      const MAP = { regions: 'REGIONS', destinations: 'DESTINATIONS', spots: 'SPOTS', courses: 'COURSES', stays: 'STAYS', products: 'PRODUCTS', shop: 'SHOP', articles: 'ARTICLES' };
+      const pick = (o) => ({ img: o.img ?? null, alt: o.alt ?? '', ...(o.gallery ? { gallery: JSON.parse(JSON.stringify(o.gallery)) } : {}), imgNote: o.imgNote ?? null });
+      let n = 0;
+      try {
+        for (const [t, key] of Object.entries(MAP)) {
+          for (const it of D[key] || []) {
+            const cur = await store.get(t, it.id); if (!cur) continue;
+            const patch = pick(it);
+            if (t === 'stays' && Array.isArray(cur.rooms)) patch.rooms = cur.rooms.map((r) => { const d = (it.rooms || []).find((x) => x.id === r.id); return d ? { ...r, ...pick(d) } : r; });
+            await store.set(t, it.id, patch, true); n++;
+          }
+        }
+      } catch (e) { console.error(e); clearCatalogCache(); modal(`<h3>일부만 반영됐어요</h3><p class="muted">${n}개를 반영한 뒤 멈췄어요. 오류: ${esc(e.code || e.message || e)}</p>`); return; }
+      clearCatalogCache(); toast(`${n}개 문서의 이미지를 동기화했어요.`);
+    };
   },
 };
 function bkTable(l) {

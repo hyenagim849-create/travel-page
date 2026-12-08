@@ -1,6 +1,6 @@
 import { boot, done, $, esc, qs, store, S, won, fmtDT, stBadge, ORDER_STATUS, PAY_STATUS, PAY_METHODS, onUser, notFound, D } from '../core.js';
 
-await boot({ nav: 'shop', crumbs: [['SHOP', 'shop.html'], ['주문 완료', '#']] });
+await boot({ nav: 'shop', crumbs: [['로컬숍', 'shop.html'], ['주문 완료', '#']] });
 async function render() {
   if (!S.user) { $('#main').innerHTML = `<div class="err-page wrap"><h1>로그인이 필요해요</h1><button class="btn" data-login style="margin-top:20px">로그인</button></div>`; return; }
   let o = null; try { o = await store.get('orders', qs('id')); } catch {}

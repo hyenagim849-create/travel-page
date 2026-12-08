@@ -1,7 +1,7 @@
 import { boot, done, toast, $, esc, img, catalog, findIn, spotCard, courseCard, productCard, articleCard, drawMap, qs, notFound, heartBtn, distKm, trackRecent, D } from '../core.js';
 
 const id = qs('id');
-await boot({ nav: 'explore', crumbs: [['EXPLORE', 'explore.html'], ['관광지', 'explore.html?tab=spots'], ['상세', '#']] });
+await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['관광지', 'explore.html?tab=spots'], ['상세', '#']] });
 const s = id && (await findIn('spots', id));
 if (!s) { notFound($('#main'), '장소'); done(); }
 else {
@@ -14,7 +14,7 @@ else {
   const rel = products.filter((p) => (p.spots || []).includes(s.id) || p.placeSpot === s.id);
   const arts = articles.filter((a) => (a.spots || []).includes(s.id));
   $('#main').innerHTML = `
-  <section class="hero-d" style="height:min(56vh,520px)">${img(s.img, s.alt, { eager: true, name: s.name, en: s.en })}<div class="in"><div class="k">${esc(s.en)} · ${esc(D.SPOT_CATS[s.cat] || '')}</div><h1><b>${esc(s.name)}</b></h1><p>${esc(s.summary)}</p>
+  <section class="hero-d" style="height:min(56vh,520px)">${img(s.img, s.alt, { eager: true, name: s.name, en: s.en, real: true })}<div class="in"><div class="k">${esc(s.en)} · ${esc(D.SPOT_CATS[s.cat] || '')}</div><h1><b>${esc(s.name)}</b></h1><p>${esc(s.summary)}</p>
     <div class="chips on-dark"><span class="chip real">실제 관광지</span><span class="chip">정보 확인 ${D.VERIFIED_AT}</span></div></div></section>
   <div class="wrap"><div class="detail">
     <div class="main">

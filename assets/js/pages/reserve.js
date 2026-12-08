@@ -1,7 +1,7 @@
 import { boot, done, $, $$, esc, img, findIn, qs, notFound, won, availability, stayAvailability, S, requireLogin, onUser, applyCoupon, store, genNo, nowISO, PAY_METHODS, confirmBox, toast, catalog, D } from '../core.js';
 import { calendar, counter, policyTable } from '../widgets.js';
 
-await boot({ nav: 'book', crumbs: [['BOOK', 'booking.html'], ['예약하기', '#']] });
+await boot({ nav: 'book', crumbs: [['체험 · 패스', 'booking.html'], ['예약하기', '#']] });
 const kind = qs('kind') === 'room' ? 'room' : 'product';
 let item, stay, room;
 if (kind === 'room') { stay = await findIn('stays', qs('stay')); room = stay?.rooms.find((r) => r.id === qs('room')); item = room && { id: `${stay.id}:${room.id}`, name: `${stay.name} · ${room.name}`, img: room.img, alt: room.alt, type: 'stay', unit: 'room', price: room.price, partner: stay.partner, policy: stay.policy, maxPax: room.max, base: room.base, extra: room.extra, demo: true, back: `room.html?stay=${stay.id}&room=${room.id}` }; }

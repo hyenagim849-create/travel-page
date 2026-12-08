@@ -1,6 +1,6 @@
 import { boot, done, $, $$, esc, catalog, cart, won, mockHTML, S, D, confirmBox, toast, onUser, shopCard } from '../core.js';
 
-await boot({ nav: 'shop', crumbs: [['SHOP', 'shop.html'], ['장바구니', 'cart.html']] });
+await boot({ nav: 'shop', crumbs: [['로컬숍', 'shop.html'], ['장바구니', 'cart.html']] });
 const items = await catalog('shop', { includeHidden: true });
 const find = (id) => items.find((x) => x.id === id);
 const optInfo = (s, v) => s.options?.[0]?.values.find((x) => x.v === v);
