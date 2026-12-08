@@ -1,4 +1,4 @@
-import { boot, done, $, $$, esc, img, catalog, findIn, productCard, drawMap, qs, notFound, heartBtn, won, num, distKm, trackRecent, D } from '../core.js';
+import { boot, done, $, $$, esc, img, catalog, findIn, productCard, drawMap, qs, notFound, heartBtn, won, num, distKm, trackRecent, priceHTML, imgMeta, D } from '../core.js';
 
 const id = qs('id');
 await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['여행 코스', 'courses.html'], ['코스 상세', '#']], mbar: true });
@@ -23,9 +23,10 @@ else {
   <div class="wrap"><div class="detail">
     <div class="main">
       <section id="overview"><h2 class="h3">이런 분께 추천해요</h2><ul class="bul ok">${c.for.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <div class="dl" style="margin-top:22px"><div><dt>일정</dt><dd>${c.days === 1 ? '당일' : `${c.days - 1}박 ${c.days}일`}</dd></div><div><dt>방문 장소</dt><dd>${allPts.length}곳</dd></div><div><dt>예상 체류</dt><dd>약 ${Math.round(stayMin / 60)}시간</dd></div><div><dt>이동</dt><dd>${esc(c.style)}</dd></div></div></section>
+        ${(() => { const seen = new Set(); const st = days.flatMap((d) => d.items.filter((it) => it.spot && !seen.has(it.spot) && seen.add(it.spot)).map((it) => ({ ...it, day: d.day }))); return `<h3 class="c-sub">이 코스에서 들르는 곳</h3><ol class="c-stops">${st.map((it, i) => `<li><a href="spot.html?id=${it.spot}"><div class="c-stop-img">${img(it.pt.img, it.pt.alt, { name: it.pt.name, en: it.pt.en, real: true })}<span class="c-no">${i + 1}</span></div><b>${esc(it.pt.name)}</b><span>${c.days > 1 ? `${it.day}일차 ` : ''}${esc(it.time)}</span>${imgMeta(it.pt.img)?.kind === 'mood' ? '<em class="c-kind">분위기 사진 · 장소 확인 전</em>' : imgMeta(it.pt.img)?.kind === 'ai' ? '<em class="c-kind">AI 콘셉트 이미지</em>' : ''}</a></li>`).join('')}</ol>`; })()}
+        <div class="dl" style="margin-top:28px"><div><dt>일정</dt><dd>${c.days === 1 ? '당일' : `${c.days - 1}박 ${c.days}일`}</dd></div><div><dt>방문 장소</dt><dd>${allPts.length}곳</dd></div><div><dt>예상 체류</dt><dd>약 ${Math.round(stayMin / 60)}시간</dd></div><div><dt>이동</dt><dd>${esc(c.style)}</dd></div></div></section>
       <section id="plan"><h2 class="h3">시간대별 일정 <small>Itinerary</small></h2>
-        ${days.map((d) => `<div style="margin-top:22px"><div class="kicker">Day ${d.day}</div><h3 style="font-size:19px;font-weight:600;color:var(--navy);margin:4px 0 18px">${esc(d.title)}</h3><div class="timeline">
+        ${days.map((d) => `<div style="margin-top:22px"><div class="kicker">${d.day}일차</div><h3 style="font-size:19px;font-weight:600;color:var(--navy);margin:4px 0 18px">${esc(d.title)}</h3><div class="timeline">
           ${d.items.map((it, i) => { const p = it.pt; const prev = i > 0 ? d.items[i - 1].pt : null; const km = p && prev && p.lat ? distKm(prev, p) : null;
             return `${km != null ? `<div class="tl-move">↓ ${esc(it.move)} · 직선거리 약 ${km.toFixed(1)}km</div>` : ''}<div class="tl-item" data-n="${i + 1}"><div class="t">${esc(it.time)}</div>
               <h4>${p && it.spot ? `<a href="spot.html?id=${it.spot}">${esc(p.name)}</a>` : it.stayRef ? `<a href="stay.html?id=${it.stayRef}">${esc(p?.name || '')}</a>` : esc(p?.name || it.place || '')}</h4>
@@ -40,10 +41,10 @@ else {
         <p class="small muted" style="margin-top:8px">KTX 요금은 2026년 11월 코레일 시간표 · 입장료는 ${D.VERIFIED_AT} 공개 정보 기준이고, 식비 · 택시비는 예상치예요.</p></section>
       <section id="packing"><h2 class="h3">준비물 <small>Packing</small></h2><ul class="bul">${c.packing.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
       <section id="rain"><h2 class="h3">우천 시 대체 일정 <small>Rainy Day</small></h2><table class="info-tbl">${c.rain.map((r) => `<tr><th>${esc(spotOf(r.from)?.name || '')}</th><td>→ <a class="link" href="spot.html?id=${r.to}">${esc(spotOf(r.to)?.name || '')}</a><div class="small muted">${esc(r.d)}</div></td></tr>`).join('')}</table></section>
-      <section id="related"><h2 class="h3">이 코스와 함께 예약하면 좋은 상품 <small>Book</small></h2><div class="grid g2">${rel.map((p) => productCard(p, { short: true })).join('')}</div></section>
+      <section id="related"><h2 class="h3">이 코스에서 예약할 수 있어요</h2><div class="h-blist c-blist">${rel.map((p) => `<a class="h-brow" href="product.html?id=${p.id}"><div class="h-brow-img">${img(p.img, p.alt)}</div><div class="h-brow-t"><span class="h-tag">가상 상품</span><h4>${esc(p.name)}</h4><p class="small muted" style="margin:0 0 4px">${esc(p.summary || '')}</p>${priceHTML(p.price, p.orig, p.unit === 'room' ? '1실' : '1인')}</div></a>`).join('')}</div><p class="small muted" style="margin-top:14px">가상 상품이에요. 결제는 테스트 모드라 예약 요청만 접수돼요.</p></section>
     </div>
     <aside><div class="side-box">
-      <div class="kicker">Book this course</div><h3 style="margin:6px 0 14px">${esc(c.name)}</h3>
+      <div class="kicker">이 코스로 예약하기</div><h3 style="margin:6px 0 14px">${esc(c.name)}</h3>
       <div class="row"><span class="muted">일정</span><b>${c.days === 1 ? '당일' : `${c.days - 1}박 ${c.days}일`}</b></div>
       <div class="row"><span class="muted">예상 경비</span><b class="num">${won(total)}</b></div>
       <div class="row"><span class="muted">방문 장소</span><b>${allPts.length}곳</b></div>
