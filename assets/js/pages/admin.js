@@ -100,8 +100,9 @@ const V = {
         <button class="btn" id="seed">비어 있는 컬렉션에 초기 데이터 올리기</button> <button class="btn danger sm" id="seedAll">전체 덮어쓰기</button></div>
       <div class="panel"><h3 class="h3" style="font-size:17px">권한 구조</h3><ul class="bul"><li><b>고객</b> — 본인 예약 · 주문 · 리뷰 · 문의만 읽고 쓸 수 있어요.</li><li><b>제휴사</b> — 연결된 제휴사의 예약만 보고 상태 메모를 남길 수 있어요.</li><li><b>관리자</b> — 전체 데이터 관리. 첫 관리자는 Firebase 콘솔의 users 문서에서 role을 admin으로 바꿔 지정해요.</li></ul><p class="small muted">권한은 화면이 아니라 Firestore 보안 규칙(firestore.rules)이 서버에서 확인해요.</p></div>`;
     const seed = async (overwrite) => { if (overwrite && !(await confirmBox('전체 덮어쓰기', 'DB의 콘텐츠를 기본 데이터로 모두 덮어써요. 관리자 화면에서 고친 내용이 사라질 수 있어요.', '덮어쓰기', true))) return;
-      let n = 0; for (const t of CATALOG_TYPES) { if (!overwrite && counts[t] > 0) continue; const list = D[{ regions: 'REGIONS', destinations: 'DESTINATIONS', spots: 'SPOTS', courses: 'COURSES', stays: 'STAYS', products: 'PRODUCTS', shop: 'SHOP', articles: 'ARTICLES', partners: 'PARTNERS', coupons: 'COUPONS', notices: 'NOTICES' }[t]] || [];
+      let n = 0; try { for (const t of CATALOG_TYPES) { if (!overwrite && counts[t] > 0) continue; const list = D[{ regions: 'REGIONS', destinations: 'DESTINATIONS', spots: 'SPOTS', courses: 'COURSES', stays: 'STAYS', products: 'PRODUCTS', shop: 'SHOP', articles: 'ARTICLES', partners: 'PARTNERS', coupons: 'COUPONS', notices: 'NOTICES' }[t]] || [];
         for (const [i, it] of list.entries()) { const id = t === 'coupons' ? it.code : it.id; await store.set(t, id, { ...JSON.parse(JSON.stringify(it)), order: i, status: it.status || 'on' }, false); n++; } }
+      } catch (e) { console.error(e); clearCatalogCache(); modal(`<h3>일부만 올라갔어요</h3><p class="muted">${n}개를 올린 뒤 멈췄어요. 오류: ${esc(e.code || e.message || e)}</p>`); return; }
       clearCatalogCache(); toast(`${n}개 문서를 올렸어요.`); V.setup(); };
     $('#seed').onclick = () => seed(false); $('#seedAll').onclick = () => seed(true);
   },

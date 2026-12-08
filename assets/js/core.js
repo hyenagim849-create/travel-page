@@ -132,34 +132,37 @@ export const isAdmin = () => S.profile?.role === 'admin';
 export const isPartner = () => S.profile?.role === 'partner';
 
 /* ---------------- 데이터 저장 (Firestore → 안 되면 이 기기) ---------------- */
+/* Firestore는 '목록 안의 목록'을 저장할 수 없어서, 저장할 때 {_arr:[…]}로 감싸고 읽을 때 풀어요 */
+export const enc = (v, inArr = false) => (Array.isArray(v) ? (inArr ? { _arr: v.map((x) => enc(x, true)) } : v.map((x) => enc(x, true))) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x, false)])) : v);
+export const dec = (v) => (Array.isArray(v) ? v.map(dec) : v && typeof v === 'object' ? (Object.keys(v).length === 1 && '_arr' in v ? dec(v._arr) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)]))) : v);
 const rid = () => 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export const store = {
   get mode() { return S.cloud ? 'cloud' : 'local'; },
   async add(col, data) {
     const d = { ...data, createdAt: data.createdAt || nowISO(), updatedAt: nowISO() };
-    if (S.cloud) { const { F, db } = S.fb; const r = await F.addDoc(F.collection(db, col), d); return r.id; }
+    if (S.cloud) { const { F, db } = S.fb; const r = await F.addDoc(F.collection(db, col), enc(d)); return r.id; }
     const arr = LS.get('db:' + col, []); const id = rid(); arr.push({ ...d, id }); LS.set('db:' + col, arr); return id;
   },
   async set(col, id, data, merge = true) {
-    if (S.cloud) { const { F, db } = S.fb; await F.setDoc(F.doc(db, col, id), data, { merge }); return; }
+    if (S.cloud) { const { F, db } = S.fb; await F.setDoc(F.doc(db, col, id), enc(data), { merge }); return; }
     const arr = LS.get('db:' + col, []); const i = arr.findIndex((x) => x.id === id);
     if (i < 0) arr.push({ ...data, id }); else arr[i] = merge ? { ...arr[i], ...data } : { ...data, id }; LS.set('db:' + col, arr);
   },
   async get(col, id) {
-    if (S.cloud) { const { F, db } = S.fb; const s = await F.getDoc(F.doc(db, col, id)); return s.exists() ? { ...s.data(), id: s.id } : null; }
+    if (S.cloud) { const { F, db } = S.fb; const s = await F.getDoc(F.doc(db, col, id)); return s.exists() ? { ...dec(s.data()), id: s.id } : null; }
     return LS.get('db:' + col, []).find((x) => x.id === id) || null;
   },
   async where(col, field, value) {
-    if (S.cloud) { const { F, db } = S.fb; const s = await F.getDocs(F.query(F.collection(db, col), F.where(field, '==', value))); return s.docs.map((d) => ({ ...d.data(), id: d.id })); }
+    if (S.cloud) { const { F, db } = S.fb; const s = await F.getDocs(F.query(F.collection(db, col), F.where(field, '==', value))); return s.docs.map((d) => ({ ...dec(d.data()), id: d.id })); }
     return LS.get('db:' + col, []).filter((x) => x[field] === value);
   },
   async all(col) {
-    if (S.cloud) { const { F, db } = S.fb; const s = await F.getDocs(F.collection(db, col)); return s.docs.map((d) => ({ ...d.data(), id: d.id })); }
+    if (S.cloud) { const { F, db } = S.fb; const s = await F.getDocs(F.collection(db, col)); return s.docs.map((d) => ({ ...dec(d.data()), id: d.id })); }
     return LS.get('db:' + col, []);
   },
   async update(col, id, patch) {
     const p = { ...patch, updatedAt: nowISO() };
-    if (S.cloud) { const { F, db } = S.fb; await F.updateDoc(F.doc(db, col, id), p); return; }
+    if (S.cloud) { const { F, db } = S.fb; await F.updateDoc(F.doc(db, col, id), enc(p)); return; }
     const arr = LS.get('db:' + col, []); const i = arr.findIndex((x) => x.id === id); if (i >= 0) { arr[i] = { ...arr[i], ...p }; LS.set('db:' + col, arr); }
   },
   async del(col, id) {
@@ -179,7 +182,7 @@ export async function catalog(type, { includeHidden = false } = {}) {
     if (S.cloud) {
       try {
         const { F, db } = S.fb; const s = await timeout(F.getDocs(F.collection(db, type)), 5000);
-        if (!s.empty) list = s.docs.map((d) => ({ ...d.data(), id: d.id })).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+        if (!s.empty) list = s.docs.map((d) => ({ ...dec(d.data()), id: d.id })).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
       } catch (e) { console.info('catalog fallback', type, e?.code || e?.message); }
     }
     catCache[type] = list;
