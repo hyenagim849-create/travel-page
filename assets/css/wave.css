@@ -945,3 +945,108 @@ h1, h2, h3 { text-wrap: balance; }
 .ph.noimg .noimg-t { color: var(--navy); }
 .ph.noimg .noimg-t span { color: var(--ocean); }
 .ph.noimg .noimg-t small { color: rgba(18,40,58,.55); }
+
+/* ================= STAYS (숙소 목록 · 숙소 상세 · 객실 상세) ================= */
+.st-list { display: grid; gap: 40px; }
+.st-feature { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.st-f-media { position: relative; }
+.st-f-media .ph { aspect-ratio: 4 / 3.2; border-radius: var(--r-img); }
+.st-f-media .tags { position: absolute; top: 16px; left: 16px; z-index: 2; }
+.st-f-media .tags .chip { background: rgba(250,247,242,.94); }
+.st-f-media .heart { top: 16px; right: 16px; }
+.st-f-meta { font-size: 13.5px; color: var(--muted); }
+.st-feature h2 { font-size: clamp(30px, 3.2vw, 42px); font-weight: 700; letter-spacing: -.035em; color: var(--navy); margin: 8px 0 14px; line-height: 1.2; }
+.st-feature h2 a:hover { color: var(--ocean); }
+.st-f-lead { font-size: 16px; line-height: 1.75; color: var(--ink, #2b3640); }
+.st-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }
+.st-facts > div { background: var(--ivory); border: 1px solid var(--line); border-radius: 16px; padding: 13px 16px; }
+.st-facts dt { font-size: 12.5px; color: var(--muted); }
+.st-facts dd { font-size: 15.5px; font-weight: 600; color: var(--navy); margin-top: 3px; }
+.st-facts-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.st-f-rooms { list-style: none; border-top: 1px solid var(--line); }
+.st-f-rooms a { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 2px; border-bottom: 1px solid var(--line); }
+.st-f-rooms a:hover b { color: var(--ocean); }
+.st-f-rooms b { display: block; font-weight: 600; color: var(--navy); font-size: 15px; transition: color .2s; }
+.st-f-rooms small { font-size: 12.5px; color: var(--muted); }
+.st-f-rooms .num { font-weight: 600; color: var(--navy); white-space: nowrap; font-size: 14.5px; }
+.st-f-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+.st-partner { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 56px; padding: 26px 30px; background: var(--sand2); border-radius: var(--r-panel); }
+.st-partner h3 { font-size: 18px; font-weight: 700; color: var(--navy); }
+.st-partner p { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+/* 상세 헤더 */
+.st-head { padding-top: 26px; padding-bottom: 22px; }
+.st-head-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.st-head h1 { font-size: clamp(30px, 3.6vw, 46px); font-weight: 700; letter-spacing: -.035em; color: var(--navy); line-height: 1.2; }
+.st-head h1 .en, .st-room h3 .en { font-family: var(--en); font-weight: 400; font-style: italic; color: var(--muted); letter-spacing: 0; }
+.st-head h1 .en { font-size: .55em; margin-left: 4px; }
+.st-head-area { color: var(--muted); margin-top: 6px; font-size: 15px; }
+.st-head + .wrap .gallery { grid-template-rows: 250px 250px; gap: 8px; }
+.st-head + .wrap .gallery .ph { border-radius: 14px; }
+.st-head + .wrap .gallery .ph:first-child { border-radius: var(--r-img); }
+.st-lead { font-size: 18px; line-height: 1.8; color: var(--navy); }
+.st-sub { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 12px; }
+.st-amen { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.st-amen li { padding: 9px 15px; border-radius: 999px; background: var(--ivory); border: 1px solid var(--line); font-size: 14px; color: var(--navy); }
+
+/* 날짜 바 + 객실 카드 */
+.st-datebar { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; padding: 18px; background: var(--mist); border-radius: 20px; margin-bottom: 18px; }
+.st-datebar-sum { grid-column: 1 / -1; font-size: 14px; color: var(--navy); }
+.st-datebar-sum .ok { color: var(--ok); font-weight: 700; }
+.st-rooms { display: grid; gap: 18px; }
+.st-room { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; padding: 16px; background: var(--ivory); border: 1px solid var(--line); border-radius: var(--r-panel); }
+.st-room-img { display: block; align-self: start; }
+.st-room-img .ph { aspect-ratio: 4 / 3; border-radius: 18px; }
+.st-room-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 6px 2px 0; min-width: 0; }
+.st-room-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.st-room h3 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; color: var(--navy); }
+.st-room h3 a:hover { color: var(--ocean); }
+.st-room h3 .en { font-size: 16px; }
+.st-spec { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--navy); }
+.st-spec small { color: var(--muted); font-size: 12.5px; margin-right: 6px; }
+.st-room .d { font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+.st-room-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.st-room-act { display: flex; gap: 6px; }
+.st-near { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.st-near a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.st-near b { font-weight: 600; color: var(--navy); margin-right: 8px; }
+.st-near small { font-size: 12.5px; color: var(--muted); }
+.st-near a:hover b { color: var(--ocean); }
+
+/* 같은 숙소의 다른 객실 */
+.st-others { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.st-other { display: block; }
+.st-other .ph { aspect-ratio: 4 / 3; border-radius: var(--r-img); }
+.st-other-b { display: block; padding: 12px 2px 0; }
+.st-other-b b { display: block; font-size: 17px; font-weight: 700; color: var(--navy); }
+.st-other-b small { display: block; font-size: 13px; color: var(--muted); margin: 2px 0 6px; }
+.st-other:hover b { color: var(--ocean); }
+
+@media (max-width: 980px) {
+  .st-feature { grid-template-columns: 1fr; gap: 24px; }
+  .st-room { grid-template-columns: 220px minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .st-list { gap: 32px; }
+  .st-facts, .st-facts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-facts > div { padding: 11px 13px; }
+  .st-f-foot .btn { flex: 1; }
+  .st-partner { padding: 22px; margin-top: 40px; }
+  .st-head { padding-top: 18px; padding-bottom: 16px; }
+  .st-head + .wrap .gallery { grid-template-rows: 230px 120px; gap: 6px; }
+  .st-lead { font-size: 16.5px; }
+  .st-datebar { grid-template-columns: minmax(0, 1fr) 96px; padding: 14px; }
+  .st-room { grid-template-columns: 1fr; gap: 14px; padding: 12px; border-radius: 22px; }
+  .st-room-body { padding: 0 4px 4px; }
+  .st-room-act { width: 100%; }
+  .st-room-act .btn { flex: 1; }
+  .st-near { grid-template-columns: 1fr; }
+  .st-others { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .st-other-b b { font-size: 15px; }
+  .st-other .price b { font-size: 17px; }
+}
+@media (max-width: 640px) {
+  .st-feature .st-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .st-feature .st-facts > div { padding: 10px 11px; }
+  .st-feature .st-facts dd { font-size: 14px; }
+}
