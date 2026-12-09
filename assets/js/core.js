@@ -60,10 +60,12 @@ export function img(src, alt = '', o = {}) {
   /* 이미지 구분 표시: AI 이미지에는 항상 배지, 촬영 장소 미확인 사진은 실제 장소 자리(o.real)에서만 표시 */
   const m = imgMeta(src);
   const ai = m?.kind === 'ai';
-  const tag = ai ? `<span class="img-kind ai">${o.real ? 'AI 콘셉트 이미지 · 실제 장소 사진 아님' : 'AI 콘셉트 이미지'}</span>`
+  /* o.quiet: 매거진 편집 사진 — 사진 위 표시 대신 기사 끝 사진 크레딧으로 한 번만 알려요. o.sharp: 흐림 배경 없이 원본 그대로 */
+  const tag = o.quiet ? '' : ai ? `<span class="img-kind ai">${o.real ? 'AI 콘셉트 이미지 · 실제 장소 사진 아님' : 'AI 콘셉트 이미지'}</span>`
     : m?.kind === 'mood' && o.real ? '<span class="img-kind">분위기 사진 · 촬영 장소 확인 전</span>' : '';
-  const lr = m?.lowres ? `<img class="lr-bg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy">` : '';
-  return `<div class="ph ${cls}${m?.lowres ? ' lowres' : ''}" data-alt="${esc(alt)}"${o.pos ? ` style="--pos:${o.pos}"` : ''}>${lr}<img src="${esc(src)}" alt="${esc(alt)}${ai ? ' (AI 콘셉트 이미지)' : ''}" ${o.eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('broken')"${o.pos ? ` style="object-position:${o.pos}"` : ''}>${tag}${o.note ? `<span class="credit">${esc(o.note)}</span>` : ''}</div>`;
+  const low = m?.lowres && !o.sharp;
+  const lr = low ? `<img class="lr-bg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy">` : '';
+  return `<div class="ph ${cls}${low ? ' lowres' : ''}" data-alt="${esc(alt)}"${o.pos ? ` style="--pos:${o.pos}"` : ''}>${lr}<img src="${esc(src)}" alt="${esc(alt)}${ai ? ' (AI 콘셉트 이미지)' : ''}" ${o.eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('broken')"${o.pos ? ` style="object-position:${o.pos}"` : ''}>${tag}${o.note ? `<span class="credit">${esc(o.note)}</span>` : ''}</div>`;
 }
 
 /* ---------------- 상태 ---------------- */
@@ -532,6 +534,32 @@ export function shopStock(s) {
   const opt = s.options?.[0];
   if (opt) return opt.values.reduce((a, v) => a + (Number(v.stock) || 0), 0);
   return Number(s.stock ?? 0);
+}
+/* 소요 시간 — 새 값을 만들지 않고 상품 유형과 일정표(schedule)의 시작·끝 시각에서만 계산해요 */
+export function durationOf(p) {
+  if (p.type === 'package') return '1박 2일';
+  if (p.type === 'stay') return '1박';
+  const sc = p.schedule || []; if (!sc.length) return '';
+  const a = sc[0][0], b = sc[sc.length - 1][0], re = /^(\d{2}):(\d{2})$/;
+  if (sc.length === 1) return a === '당일' ? '당일 자유 이용' : a;
+  const m1 = a.match(re), m2 = b.match(re);
+  if (m1 && m2) { const min = (m2[1] * 60 + +m2[2]) - (m1[1] * 60 + +m1[2]); if (min > 0) { const h = Math.floor(min / 60), r = min % 60; return `약 ${h ? `${h}시간` : ''}${r ? ` ${r}분` : ''}`.replace('약  ', '약 ').trim(); } }
+  return `${a} ~ ${b}`;
+}
+/* 체험 · 패스 공통 카드 — EXPERIENCES 목록과 매거진 하단에서 같은 모양으로 써요 */
+export function nextOpen(p, days = 30) { for (let i = 0; i <= days; i++) { const d = ymd(addDays(today0(), i)); const a = availability(p, d); if (a.ok) return { d, a }; } return null; }
+export function bookCard(p, o = {}) {
+  const unit = p.unit === 'room' ? '1실' : '1인'; const dur = durationOf(p); const a = o.avail; const nx = a ? null : nextOpen(p);
+  const status = a ? `<span class="ex-st ${a.code === 'few' ? 'few' : 'ok'}">${a.code === 'few' ? `마감 임박 · ${esc(a.label)}` : `예약 가능 · ${esc(a.label)}`} <small>(테스트)</small></span>`
+    : nx ? `<span class="ex-st ok">예약 가능 · ${nx.d.slice(5).replace('-', '/')}부터 <small>(테스트)</small></span>` : '<span class="ex-st off">30일 안에 예약 가능한 날짜 없음</span>';
+  return `<article class="card ex-card">
+    <div class="tags">${p.demo ? '<span class="chip demo">가상 상품</span>' : ''}${discountPct(p.price, p.orig) ? '<span class="badge red">SALE</span>' : ''}</div>${heartBtn('product', p.id)}
+    ${img(p.img, p.alt, { quiet: o.quiet })}
+    <div class="cb"><div class="meta"><span>${esc(D.PRODUCT_TYPES[p.type] || '')}</span><span>·</span><span>강릉</span>${dur ? `<span>·</span><span>${esc(dur)}</span>` : ''}</div>
+      <h3>${esc(p.name)}</h3>${p._rvCount ? `<span class="rating"><b>★ ${p._rating.toFixed(1)}</b> 회원 리뷰 ${p._rvCount}</span>` : ''}<p class="d">${esc(p.summary)}</p>
+      ${status}
+      <div class="foot">${priceHTML(p.price, p.orig, unit)}<span class="ex-more">자세히 보기</span></div></div>
+    <a class="cover" href="product.html?id=${p.id}" aria-label="${esc(p.name)} 상세 보기"></a></article>`;
 }
 export function productCard(p, o = {}) {
   const unit = p.unit === 'room' ? '1실' : '1인';
