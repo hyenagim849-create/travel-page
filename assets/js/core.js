@@ -430,7 +430,7 @@ function header(nav) {
   <a class="skip" href="#main">본문 바로가기</a>
   <div class="topnote">결제는 현재 <b>테스트 모드</b>예요 · 실제 결제가 진행되지 않아요 · 가상 숙소 · 상품에는 <b>가상</b> 표시가 있어요 <a href="help.html#notice">자세히</a></div>
   <header class="hd"><div class="hd-in">
-    <a href="index.html" class="logo" aria-label="WAVE Local 홈" translate="no">WAVE<i>Local</i></a>
+    <a href="index.html" class="logo logo-img" aria-label="WAVE Local 홈" translate="no"><img src="images/brand/wave-local-logo-horizontal.svg" alt="WAVE Local" width="1296" height="220" decoding="async"></a>
     <nav class="gnb" aria-label="주 메뉴">${MENU.map((m) => `<div><a href="${m.href}" class="${nav === m.k ? 'on' : ''}">${m.t}</a><div class="sub">${m.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</div></div>`).join('')}</nav>
     <div class="hd-r">
       <button class="tbtn" id="hdSearch" aria-label="통합 검색">${ICON.search}</button>
@@ -441,7 +441,7 @@ function header(nav) {
     </div>
   </div></header>
   <div class="drawer" id="drawer" aria-hidden="true"><div class="dim" data-dclose></div><div class="panel">
-    <div class="p-hd"><a href="index.html" class="logo" style="font-size:19px">WAVE<i>Local</i></a><button class="icon-btn" data-dclose aria-label="닫기">×</button></div>
+    <div class="p-hd"><a href="index.html" class="logo logo-sym" aria-label="WAVE Local 홈" translate="no"><img src="images/brand/wave-local-symbol.svg" alt="WAVE Local" width="942" height="616" decoding="async"></a><button class="icon-btn" data-dclose aria-label="닫기">×</button></div>
     ${[...MENU, HELP_MENU].map((m) => `<details${nav === m.k ? ' open' : ''}><summary>${m.t}</summary>${m.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</details>`).join('')}
     <div class="p-ft" id="dAcct"></div>
   </div></div>
@@ -455,7 +455,7 @@ function footer() {
   const B = D.BIZ;
   return `<footer class="ft on-dark"><div class="wrap">
     <div class="ft-top">
-      <div><a href="index.html" class="logo">WAVE<i>Local</i></a><p style="margin-top:16px;max-width:300px">유명한 곳보다 오래 머물고 싶은 곳을,<br>빠른 여행보다 느린 하루를.</p></div>
+      <div><a href="index.html" class="logo logo-ft" aria-label="WAVE Local 홈" translate="no"><img src="images/brand/wave-local-logo-horizontal-white.svg" alt="WAVE Local" width="1296" height="220" loading="lazy" decoding="async"></a><p style="margin-top:16px;max-width:300px">유명한 곳보다 오래 머물고 싶은 곳을,<br>빠른 여행보다 느린 하루를.</p></div>
       <div><h4>여행</h4><a href="explore.html">전체 여행지</a><a href="courses.html">여행 코스</a><a href="stays.html">숙소</a><a href="magazine.html">매거진</a></div>
       <div><h4>예약 · 쇼핑</h4><a href="booking.html">여행 상품</a><a href="shop.html">로컬 숍</a><a href="cart.html">장바구니</a><a href="search.html">통합 검색</a></div>
       <div><h4>마이</h4><a href="mypage.html">마이페이지</a><a href="mypage.html#bookings">예약 내역</a><a href="mypage.html#orders">주문 · 배송 조회</a><a href="mypage.html#wishlist">찜 목록</a></div>
