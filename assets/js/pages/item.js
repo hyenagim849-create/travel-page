@@ -1,4 +1,4 @@
-import { boot, done, $, $$, esc, catalog, findIn, qs, notFound, heartBtn, won, priceHTML, mockHTML, shopStock, shopCard, cart, trackRecent, toast, store, S, requireLogin, fmtDate, maskName, byNewest, addDays, today0, D } from '../core.js';
+import { SHOP_MEDIA, boot, done, $, $$, esc, catalog, findIn, qs, notFound, heartBtn, won, priceHTML, mockHTML, shopStock, shopCard, cart, trackRecent, toast, store, S, requireLogin, fmtDate, maskName, byNewest, addDays, today0, D } from '../core.js';
 import { reviewsBlock } from '../reviews.js';
 import { policyTable } from '../widgets.js';
 
@@ -17,20 +17,21 @@ else {
   const unit = () => s.price + addOf();
   const bizDays = (n) => { let d = today0(), k = 0; while (k < n) { d = addDays(d, 1); if (d.getDay() % 6) k++; } return d; };
   const eta = `${fmtDate(bizDays(2), true)} ~ ${fmtDate(bizDays(4), true)} 도착 예상 (테스트 기준)`;
-  const views = s.img ? ['AI 목업', '그래픽'] : s.mock === 'bag' ? ['내추럴', '네이비'] : ['정면', '연출'];
+  const media = SHOP_MEDIA[s.id];
+  const views = media ? media.gallery.map((g) => g.label) : s.img ? ['AI 목업', '그래픽'] : s.mock === 'bag' ? ['내추럴', '네이비'] : ['정면', '연출'];
   $('#main').innerHTML = `
   <div class="wrap"><div class="detail two">
     <div>
       <div class="ph" id="mainView" style="aspect-ratio:1;border:1px solid var(--line)">${mockHTML(s, 0)}</div>
       <div style="display:flex;gap:8px;margin-top:10px">${views.map((v, i) => `<button class="ph" data-v="${i}" style="width:84px;aspect-ratio:1;border:1px solid ${i ? 'var(--line)' : 'var(--navy)'};padding:0" aria-label="${v} 보기">${mockHTML(s, i)}</button>`).join('')}</div>
-      <p class="small muted" style="margin-top:8px">${s.img ? 'AI로 만든 목업 이미지와 그래픽이에요. 실제 판매 상품 사진이 아니에요.' : '실제 상품 사진이 아닌 목업 그래픽이에요.'}</p>
+      <p class="small muted" id="viewNote" style="margin-top:8px">${media ? esc(media.gallery[0].note || media.note) : s.img ? 'AI로 만든 목업 이미지와 그래픽이에요. 실제 판매 상품 사진이 아니에요.' : '실제 상품 사진이 아닌 목업 그래픽이에요.'}</p>
     </div>
     <div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><span class="chip demo">예시 상품 · 테스트 가격</span><span class="chip plain">${esc(D.SHOP_CATS[s.cat])}</span></div>
       <h1 style="font-size:28px;font-weight:600;color:var(--navy);line-height:1.4">${esc(s.name)}</h1><p class="muted" style="margin:6px 0 14px">${esc(s.summary)}</p>
       <div id="priceBox"></div>
       <table class="info-tbl" style="margin-top:16px"><tr><th>배송비</th><td>${won(D.SHIPPING.fee)} · ${won(D.SHIPPING.freeOver)} 이상 무료</td></tr><tr><th>배송 예정</th><td>${eta}</td></tr><tr><th>재고</th><td id="stockTd"></td></tr></table>
-      ${opt ? `<div class="field" style="margin-top:18px"><label for="optSel">${esc(opt.name)}</label><select class="inp" id="optSel">${opt.values.map((v) => `<option value="${esc(v.v)}" ${v.v === sel ? 'selected' : ''} ${v.stock > 0 ? '' : 'disabled'}>${esc(v.v)}${v.add ? ` (+${won(v.add)})` : ''}${v.stock > 0 ? (v.stock <= 5 ? ` · 잔여 ${v.stock}` : '') : ' · 품절'}</option>`).join('')}</select></div>` : ''}
+      ${opt ? `<div class="field" style="margin-top:18px"><label for="optSel">${esc(opt.name)}</label><select class="inp" id="optSel">${opt.values.map((v) => `<option value="${esc(v.v)}" ${v.v === sel ? 'selected' : ''} ${v.stock > 0 ? '' : 'disabled'}>${esc(v.v)}${v.add ? ` (+${won(v.add)})` : ''}${v.stock > 0 ? (v.stock <= 5 ? ` · 잔여 ${v.stock}` : '') : ' · 품절'}</option>`).join('')}</select>${media?.optionNote ? `<p class="hint" id="optNote" style="margin-top:6px">${esc(media.optionNote)}</p>` : ''}</div>` : ''}
       <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0"><span class="small">수량</span><span class="qty"><button type="button" id="qm" aria-label="수량 줄이기">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="수량 늘리기">+</button></span></div>
       <div class="total" style="border-top:1px solid var(--line)"><span class="muted">상품 금액</span><b class="num" id="sum" style="font-family:var(--en);font-size:28px;color:var(--navy)"></b></div>
       <div style="display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;margin-top:14px">${heartBtn('shop', s.id).replace('class="heart', 'style="position:static;width:48px;height:48px;box-shadow:none;border:1px solid var(--line2)" class="heart')}<button class="btn line" id="addCart">장바구니 담기</button><button class="btn" id="buyNow">바로 구매하기</button></div>
@@ -39,7 +40,7 @@ else {
   </div></div>
   <nav class="subnav"><div class="wrap">${[['desc', '상품 설명'], ['spec', '소재 · 규격'], ['ship', '배송 · 교환 · 반품'], ['reviews', '리뷰'], ['qna', 'Q&A'], ['related', '관련 상품']].map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</div></nav>
   <div class="wrap"><div class="detail" style="grid-template-columns:1fr"><div class="main" style="max-width:860px">
-    <section id="desc"><h2 class="h3">상품 설명 <small>Description</small></h2><p>${esc(s.desc)}</p><div style="aspect-ratio:16/7;margin-top:20px;border:1px solid var(--line)" class="ph">${mockHTML(s, 1)}</div></section>
+    <section id="desc"><h2 class="h3">상품 설명 <small>Description</small></h2><p>${esc(s.desc)}</p>${media ? '' : `<div style="aspect-ratio:16/7;margin-top:20px;border:1px solid var(--line)" class="ph">${mockHTML(s, 1)}</div>`}</section>
     <section id="spec"><h2 class="h3">소재 · 규격 <small>Spec</small></h2><table class="info-tbl">${s.spec.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}${opt ? `<tr><th>${esc(opt.name)}</th><td>${opt.values.map((v) => esc(v.v)).join(' · ')}</td></tr>` : ''}</table></section>
     <section id="ship"><h2 class="h3">배송 · 교환 · 반품 <small>Shipping</small></h2><table class="info-tbl"><tr><th>배송 방법</th><td>${esc(D.SHIPPING.courier)}</td></tr><tr><th>출고</th><td>${esc(D.SHIPPING.dispatch)}</td></tr><tr><th>배송비</th><td>${won(D.SHIPPING.fee)} (${won(D.SHIPPING.freeOver)} 이상 무료)</td></tr></table><div style="margin-top:18px">${policyTable('shop')}</div>${s.food ? '<p class="note" style="margin-top:14px">식품은 개봉 후 단순 변심 반품이 어려워요.</p>' : ''}</section>
     <section id="reviews"><h2 class="h3">상품 리뷰 <small>Reviews</small></h2><div id="rv"></div></section>
@@ -58,7 +59,7 @@ else {
   };
   $('#optSel')?.addEventListener('change', (e) => { sel = e.target.value; upd(); });
   $('#qm').onclick = () => { qty--; upd(); }; $('#qp').onclick = () => { qty++; upd(); };
-  $$('[data-v]').forEach((b) => (b.onclick = () => { view = Number(b.dataset.v); $('#mainView').innerHTML = mockHTML(s, view); $$('[data-v]').forEach((x) => (x.style.borderColor = x === b ? 'var(--navy)' : 'var(--line)')); }));
+  $$('[data-v]').forEach((b) => (b.onclick = () => { view = Number(b.dataset.v); $('#mainView').innerHTML = mockHTML(s, view); if (media && $('#viewNote')) $('#viewNote').textContent = media.gallery[view]?.note || media.note; $$('[data-v]').forEach((x) => { x.style.borderColor = x === b ? 'var(--navy)' : 'var(--line)'; x.setAttribute('aria-pressed', x === b); }); }));
   const add = async () => { if (stockOf() <= 0) return; await cart.add(s.id, sel, qty); toast(`장바구니에 담았어요 · ${s.name}${sel ? ` (${sel})` : ''} ${qty}개`); };
   const buy = () => { if (stockOf() <= 0) return; location.href = `checkout.html?buy=${encodeURIComponent(`${s.id}|${sel}|${qty}`)}`; };
   $('#addCart').onclick = add; $('#mbCart').onclick = add; $('#buyNow').onclick = buy; $('#mbBuy').onclick = buy;

@@ -332,7 +332,7 @@ export const SHOP = [
     spec: [['소재', '면 100% (12oz 캔버스)'], ['크기', '가로 38 × 세로 40 × 폭 10cm'], ['손잡이', '64cm'], ['세탁', '찬물 손세탁 권장']],
     options: [{ name: '색상', values: [{ v: '내추럴', stock: 40 }, { v: '네이비', stock: 3 }] }] },
   { id: 'postcards', cat: 'goods', demo: true, name: '강릉 엽서 세트 (6종)', price: 9000, orig: 0,
-    mock: 'cards', img: 'images/shop/shop-sticker-mockup.jpg', alt: '등대와 파도 일러스트 카드', summary: '바다 · 소나무 · 고택을 담은 엽서 6장',
+    mock: 'cards', img: 'images/shop/shop-sticker-mockup.jpg', alt: '등대와 파도 일러스트 카드', summary: '강릉의 해안 감성을 담은 엽서 6장',
     desc: '이번 호 화보 사진으로 만든 엽서 세트예요. 여행지에서 직접 손편지를 써 보세요.',
     spec: [['규격', '100 × 148mm · 6장'], ['용지', '두꺼운 무광 용지'], ['포장', '종이 슬리브']],
     options: [] , stock: 200 },

@@ -4,6 +4,7 @@
    ========================================================================== */
 import * as D from './data.js';
 import { imgMeta } from './imgmeta.js';
+import { SHOP_MEDIA } from './shopMedia.js';
 export { D, imgMeta };
 
 /* Firebase 설정 — 웹 앱 등록 시 받은 값 (공개용 값이라 사이트에 있어도 괜찮아요) */
@@ -194,6 +195,7 @@ export async function catalog(type, { includeHidden = false } = {}) {
         if (!s.empty) list = s.docs.map((d) => ({ ...dec(d.data()), id: d.id })).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
       } catch (e) { console.info('catalog fallback', type, e?.code || e?.message); }
     }
+    if (type === 'shop') list = list.map((x) => (SHOP_MEDIA[x.id]?.text ? { ...x, ...SHOP_MEDIA[x.id].text } : x));
     catCache[type] = list;
   }
   return includeHidden ? catCache[type] : catCache[type].filter((x) => x.status !== 'off');
@@ -520,7 +522,10 @@ export function priceHTML(price, orig, unit = '') {
   const off = discountPct(price, orig);
   return `<div class="price">${off ? `<span class="off">${off}%</span>` : ''}<b class="num">${num(price)}</b><small>원${unit ? ` / ${unit}` : ''}</small>${off ? `<s>${num(orig)}원</s>` : ''}</div>`;
 }
+export { SHOP_MEDIA };
 export function mockHTML(s, view = 0) {
+  const gal = SHOP_MEDIA[s.id]?.gallery;
+  if (gal?.length) { const g = gal[Math.min(view, gal.length - 1)]; return `<div class="mock photo"><img src="${esc(g.src)}" alt="${esc(g.alt)} (${esc(SHOP_MEDIA[s.id].badge)})" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('broken')"><span class="img-kind">${esc(SHOP_MEDIA[s.id].badge)}</span></div>`; }
   if (s.img && !view) return `<div class="mock photo"><img src="${esc(s.img)}" alt="${esc(s.alt || s.name)} (AI 목업 이미지)" loading="lazy" onerror="this.parentNode.classList.add('broken')"><span class="img-kind ai">AI 목업 이미지</span></div>`;
   const label = '<span class="label">목업 이미지</span>';
   if (s.mock === 'book') return `<div class="mock"><div class="book"${view ? ' style="transform:rotate(-6deg)"' : ''}><div class="t1">WAVE LOCAL</div><div class="t2">Gangneung<br>Guide</div><div class="t3">ISSUE 07</div></div>${label}</div>`;
