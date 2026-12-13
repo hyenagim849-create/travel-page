@@ -1,4 +1,5 @@
 import { boot, done, $, $$, esc, img, catalog, heartBtn, courseCard, drawMap, qs, emptyBox, D } from '../core.js';
+import { placeArt, hasRealPhoto } from '../placeArt.js';
 
 await boot({ nav: 'explore', crumbs: [['여행지', 'explore.html'], ['전체 여행지', 'explore.html']] });
 const [regions, spots, courses] = await Promise.all([catalog('regions'), catalog('spots'), catalog('courses')]);
@@ -22,7 +23,7 @@ const CN = new Map(spots.map((s) => [s.id, coursesOf(s.id).length]));
 const placeCard = (s, big = false) => {
   const n = CN.get(s.id);
   return `<article class="card pl-card${big ? ' big' : ''}">${heartBtn('spot', s.id)}<div class="tags"><span class="chip real">실제 관광지</span></div>
-    ${img(s.img, s.alt, { name: s.name, en: s.en, real: true })}
+    ${hasRealPhoto(s) ? img(s.img, s.alt, { name: s.name, en: s.en, real: true }) : placeArt(s, { no: spots.indexOf(s) + 1 })}
     <div class="cb"><div class="meta"><span>${esc(D.SPOT_CATS[s.cat] || '')}</span><span>·</span><span>추천 체류 약 ${s.stay}분</span></div>
       <h3>${esc(s.name)}</h3><p class="d">${esc(s.summary)}</p>
       ${n ? `<span class="pl-in">에디터 코스 ${n}개에 들어 있어요</span>` : ''}</div>
@@ -30,7 +31,7 @@ const placeCard = (s, big = false) => {
 };
 
 $('#main').innerHTML = `
-<header class="page-head pl-head"><div><p class="pl-eyebrow">에디터가 발견한 강릉, 당신의 여행이 되다</p><h1>에디터가 걸어서 확인한 강릉의 장소</h1><p>주소 · 운영시간 · 요금은 공개 관광 정보로 확인했어요 (${D.VERIFIED_AT} 기준). 사진이 확인되지 않은 곳은 사진 준비 중으로 표시했어요.</p></div></header>
+<header class="page-head pl-head"><div><p class="pl-eyebrow">에디터가 발견한 강릉, 당신의 여행이 되다</p><h1>에디터가 걸어서 확인한 강릉의 장소</h1><p>주소 · 운영시간 · 요금은 공개 관광 정보로 확인했어요 (${D.VERIFIED_AT} 기준). 촬영 장소가 확인된 사진이 준비되기 전까지는 WAVE Local 일러스트 커버로 소개해요.</p></div></header>
 <div class="wrap" style="padding-bottom:90px">
   <div class="toolbar pl-bar"><div class="tabs" role="tablist">${Object.entries(TABS).map(([k, t]) => `<button role="tab" data-tab="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${t}</button>`).join('')}</div>
     <label class="pl-rg">지역 <select class="inp" id="rgSel"><option value="all">전체</option>${regions.map((r) => `<option value="${r.id}" ${r.id === region ? 'selected' : ''} ${r.status !== 'open' ? 'disabled' : ''}>${esc(r.name)}${r.status !== 'open' ? ' (오픈 예정)' : ''}</option>`).join('')}</select></label></div>
@@ -40,7 +41,7 @@ $('#main').innerHTML = `
 function spotsView() {
   const top = [...spots].filter((s) => region === 'all' || s.region === region).sort((a, b) => CN.get(b.id) - CN.get(a.id) || spots.indexOf(a) - spots.indexOf(b)).slice(0, 3);
   /* 고르는 기준은 그대로(코스에 담긴 수), 큰 자리에는 사진이 있는 장소를 놓아요 */
-  const lead = top.find((x) => x.img);
+  const lead = top.find(hasRealPhoto) || top[0];
   $('#list').innerHTML = `
   <section class="pl-sec"><div class="pl-sec-h"><h2>에디터 추천 명소</h2><p>에디터 코스에 가장 많이 담긴 장소예요.</p></div>
     <div class="pl-feature">${lead ? [lead, ...top.filter((x) => x !== lead)].map((s, i) => placeCard(s, i === 0)).join('') : top.map((s) => placeCard(s)).join('')}</div></section>
