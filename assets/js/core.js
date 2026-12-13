@@ -459,7 +459,7 @@ function footer() {
     <div class="ft-top">
       <div><a href="index.html" class="logo logo-ft" aria-label="WAVE Local 홈" translate="no"><img src="images/brand/wave-local-logo-horizontal-white.svg" alt="WAVE Local" width="1296" height="220" loading="lazy" decoding="async"></a><p style="margin-top:16px;max-width:300px">유명한 곳보다 오래 머물고 싶은 곳을,<br>빠른 여행보다 느린 하루를.</p></div>
       <div><h4>여행</h4><a href="explore.html">전체 여행지</a><a href="courses.html">여행 코스</a><a href="stays.html">숙소</a><a href="magazine.html">매거진</a></div>
-      <div><h4>예약 · 쇼핑</h4><a href="booking.html">여행 상품</a><a href="shop.html">로컬 숍</a><a href="cart.html">장바구니</a><a href="search.html">통합 검색</a></div>
+      <div><h4>예약 · 쇼핑</h4><a href="booking.html">여행 상품</a><a href="shop.html">로컬 숍</a><a href="cart.html">장바구니</a><a href="search.html">통합 검색</a><a href="https://hyenagim849-create.github.io/wave-game/" target="_blank" rel="noopener">갈매기 · 감자 게임</a></div>
       <div><h4>마이</h4><a href="mypage.html">마이페이지</a><a href="mypage.html#bookings">예약 내역</a><a href="mypage.html#orders">주문 · 배송 조회</a><a href="mypage.html#wishlist">찜 목록</a></div>
       <div><h4>고객센터</h4><a href="help.html#notice">공지사항</a><a href="help.html#faq">자주 묻는 질문</a><a href="help.html#refund">취소 · 환불 안내</a><a href="help.html#inquiry">1:1 문의</a></div>
     </div>
