@@ -14,7 +14,7 @@ else {
   const [products, spots, stays, courses] = await Promise.all([catalog('products'), catalog('spots'), catalog('stays'), catalog('courses')]);
   const room = p.unit === 'room' ? stays.find((s) => s.id === p.stay)?.rooms.find((r) => r.id === p.room) : null;
   const place = p.placeSpot ? spots.find((s) => s.id === p.placeSpot) : null;
-  const pics = [[p.img, p.alt], ...(p.spots || []).map((sid) => spots.find((s) => s.id === sid)).filter((s) => s?.img && s.img !== p.img).map((s) => [s.img, `${s.name} · ${imgMeta(s.img)?.kind === 'ai' ? 'AI 콘셉트 이미지 · 실제 사진 아님' : imgMeta(s.img)?.kind === 'mood' ? '분위기 사진 · 촬영 장소 확인 전' : '실제 관광지'}`, true])];
+  const pics = [[p.img, p.alt], ...(p.spots || []).map((sid) => spots.find((s) => s.id === sid)).filter((s) => s?.img && s.img !== p.img).map((s) => [s.img, `${s.name} · ${imgMeta(s.img)?.kind === 'ai' ? 'AI 콘셉트 이미지 · 실제 사진 아님' : imgMeta(s.img)?.kind === 'mood' ? '분위기 사진' : '실제 관광지'}`, true])];
   if (room) room.gallery.forEach(([g, c]) => { if (!pics.some(([x]) => x === g)) pics.push([g, c]); });
   const rel = products.filter((x) => x.id !== p.id && (x.type === p.type || (x.spots || []).some((s) => (p.spots || []).includes(s)))).slice(0, 3);
   const unitLabel = p.unit === 'room' ? '1실' : '1인';

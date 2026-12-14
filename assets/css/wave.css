@@ -1493,3 +1493,6 @@ h1, h2, h3 { text-wrap: balance; }
   .h-coupons b { font-size: 32px; }
   .h-btn.coral { width: 100%; }
 }
+
+/* 분위기 사진 표시: 작고 은은하게 */
+.ph .img-kind:not(.ai) { font-size: 9.5px; padding: 2px 6px; background: rgba(250,247,242,.72); border-color: transparent; color: #3a4650; }

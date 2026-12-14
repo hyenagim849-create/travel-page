@@ -63,7 +63,7 @@ export function img(src, alt = '', o = {}) {
   const ai = m?.kind === 'ai';
   /* o.quiet: 매거진 편집 사진 — 사진 위 표시 대신 기사 끝 사진 크레딧으로 한 번만 알려요. o.sharp: 흐림 배경 없이 원본 그대로 */
   const tag = o.quiet ? '' : ai ? `<span class="img-kind ai">${o.real ? 'AI 콘셉트 이미지 · 실제 장소 사진 아님' : 'AI 콘셉트 이미지'}</span>`
-    : m?.kind === 'mood' && o.real ? '<span class="img-kind">분위기 사진 · 촬영 장소 확인 전</span>' : m?.web ? '<span class="img-kind">실제 장소 · 인터넷 참고 사진</span>' : '';
+    : m?.kind === 'mood' && o.real ? '<span class="img-kind">분위기 사진</span>' : m?.web ? '<span class="img-kind">실제 장소 · 인터넷 참고 사진</span>' : '';
   const low = m?.lowres && !o.sharp;
   const lr = low ? `<img class="lr-bg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy">` : '';
   return `<div class="ph ${cls}${low ? ' lowres' : ''}" data-alt="${esc(alt)}"${o.pos ? ` style="--pos:${o.pos}"` : ''}>${lr}<img src="${esc(src)}" alt="${esc(alt)}${ai ? ' (AI 콘셉트 이미지)' : ''}" ${o.eager ? 'fetchpriority="high"' : 'loading="lazy"'} onerror="this.parentNode.classList.add('broken')"${o.pos ? ` style="object-position:${o.pos}"` : ''}>${tag}${o.note ? `<span class="credit">${esc(o.note)}</span>` : ''}</div>`;

@@ -390,7 +390,7 @@ export const ARTICLES = [
     ] },
   { id: 'seongyojang-300-years', cat: 'destination', region: 'gangneung', date: '2026-11-10', editor: 'WAVE Local 에디터',
     title: '배다리를 건너던 집, 선교장의 300년', en: '300 Years of Seongyojang',
-    img: 'images/seongyojang.jpg', alt: '소나무 옆 한옥 (분위기 사진)', imgNote: '분위기 사진 · 촬영 장소 확인 전', spots: ['seongyojang'],
+    img: 'images/seongyojang.jpg', alt: '소나무 옆 한옥 (분위기 사진)', imgNote: '분위기 사진', spots: ['seongyojang'],
     lead: '경포호가 지금보다 넓던 시절, 사람들은 배다리를 건너 이 집에 드나들었어요.',
     body: [
       ['p', '선교장(船橋莊)은 ‘배다리가 있는 집’이라는 뜻이에요. 조선 후기 이내번이 터를 잡은 뒤 열 대 가까이 후손들이 살아온 집으로, 국가민속문화유산으로 지정되어 있어요.'],
