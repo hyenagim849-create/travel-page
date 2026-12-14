@@ -1,9 +1,15 @@
 /* 이미지 구분 표 — 사진마다 '실제 / 분위기 / AI' 중 무엇인지 적어 둬요.
  * ai   : AI로 만든 콘셉트 이미지 (실제 장소 · 실제 상품 사진이 아니에요) → 화면에 'AI 콘셉트 이미지' 배지가 붙어요
  * mood : 촬영 장소를 확인하지 못한 분위기 사진 → 실제 장소 카드에서는 '분위기 사진' 표시가 붙어요
- * real : 촬영 장소 · 출처를 확인한 실제 사진 (현재 없음. 확인되면 여기에 kind:'real'로 추가)
+ * real : 실제 그 장소를 찍은 사진. web:true는 직접 촬영이 아니라 인터넷에서 가져온 참고 사진(수업용) → '인터넷 참고 사진' 배지
  * lowres: 작은 원본을 키운 이미지라 큰 화면에서는 가운데 폭을 줄여 보여 줘요 */
 export const IMG_META = {
+  'images/places/gyeongpodae.jpg': { kind: 'real', web: true },
+  'images/places/ojukheon-museum.jpg': { kind: 'real', web: true },
+  'images/places/anmok-coffee.jpg': { kind: 'real', web: true },
+  'images/places/chodang-tofu.jpg': { kind: 'real', web: true },
+  'images/places/jungang-market.jpg': { kind: 'real', web: true },
+  'images/places/jeongdongjin.jpg': { kind: 'real', web: true },
   'images/beach-steps.jpg': { kind: 'mood' },
   'images/breakwater.jpg': { kind: 'mood' },
   'images/dinner.jpg': { kind: 'mood' },
