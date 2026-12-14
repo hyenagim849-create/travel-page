@@ -73,6 +73,7 @@ const storyList = freshStories.slice(1, 4);
 const ticket = stops(lead).slice(0, 5);
 const PLACE_TABS = [['all', '전체'], ['beach', '바다'], ['heritage', '고택·문화유산'], ['cafe', '카페'], ['food', '맛집'], ['market', '시장']].filter(([k]) => k === 'all' || spots.some((s) => s.cat === k));
 
+const GAME_URL = 'https://hyenagim849-create.github.io/wave-game/';
 $('#main').innerHTML = `
 <section class="h-hero" aria-labelledby="hTitle"><div class="wrap h-hero-in">
   <div class="h-hero-copy">
@@ -97,6 +98,25 @@ $('#main').innerHTML = `
       <span class="h-ticket-go">코스 자세히 보기</span>
     </a>` : ''}
   </div>
+</div></section>
+
+<section class="h-sec h-game-sec" id="game" aria-labelledby="gTitle"><div class="wrap">
+  <div class="h-game">
+    <div class="h-game-t">
+      <p class="h-game-k">LOCAL ARCADE · 30초 미니게임</p>
+      <h2 id="gTitle">갈매기와 감자를 잡고<br><em>쿠폰 받아 가세요</em></h2>
+      <p class="h-game-lead">30초 동안 잡은 만큼 강릉 엽서에 스티커가 붙어요. 점수에 따라 할인 쿠폰이 바로 나와요. 휴대폰으로도 바로 할 수 있어요.</p>
+      <img class="h-game-card" src="images/game/postcard.jpg" alt="게임에서 완성하는 강릉 엽서 그림 — 소나무, 바다, 돛단배, 등대, 커피잔, 감자" width="618" height="158" loading="lazy" decoding="async">
+      <div class="h-game-cta"><a class="h-btn coral" href="${GAME_URL}" target="_blank" rel="noopener">게임하고 쿠폰 받기 ↗</a><span class="h-game-sub">새 창에서 열려요 · 로그인 없이 바로 시작</span></div>
+    </div>
+    <ul class="h-coupons" aria-label="점수별 쿠폰">
+      <li><b>20<small>점</small></b><span>웨이브 로컬 패스 <strong>10% 할인</strong></span></li>
+      <li><b>30<small>점</small></b><span>웨이브 로컬 패스 <strong>20% 할인</strong></span></li>
+      <li class="top"><b>40<small>점</small></b><span>스테이 소담 <strong>웰컴 드링크</strong> + 로컬 패스 <strong>20% 할인</strong></span></li>
+      <li class="bonus"><b>미션</b><span>오늘의 미션 성공하면 <strong>로컬 카페 아메리카노 1잔</strong> 추가</span></li>
+    </ul>
+  </div>
+  <p class="h-fine">쿠폰은 게임 안 ‘MY COUPON’에 모여요. 수업용 가상 쿠폰이라 실제 할인 · 교환은 되지 않아요.</p>
 </div></section>
 
 <section class="h-sec" id="journeys" aria-labelledby="jTitle"><div class="wrap">

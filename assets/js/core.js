@@ -415,6 +415,7 @@ const MENU = [
   { k: 'stays', t: '숙소', href: 'stays.html', sub: [['전체 숙소', 'stays.html'], ['스테이 소담 (가상)', 'stay.html?id=sodam']] },
   { k: 'book', t: '체험 · 패스', href: 'booking.html', sub: [['전체 여행 상품', 'booking.html'], ['로컬 패스', 'booking.html?type=pass'], ['당일 투어', 'booking.html?type=tour'], ['1박 2일 패키지', 'booking.html?type=package'], ['숙박 패키지', 'booking.html?type=stay'], ['체험 프로그램', 'booking.html?type=class']] },
   { k: 'shop', t: '로컬숍', href: 'shop.html', sub: [['전체 상품', 'shop.html'], ['프리미엄 가이드북', 'shop.html?cat=guide'], ['로컬 굿즈', 'shop.html?cat=goods'], ['지역 특산품', 'shop.html?cat=local'], ['장바구니', 'cart.html']] },
+  { k: 'game', t: '게임 · 쿠폰', href: 'https://hyenagim849-create.github.io/wave-game/', ext: true, hot: true, sub: [['갈매기 · 감자 게임 하기 ↗', 'https://hyenagim849-create.github.io/wave-game/'], ['점수별 쿠폰 보기', 'index.html#game']] },
   { k: 'magazine', t: '매거진', href: 'magazine.html', sub: [['최신 매거진', 'magazine.html'], ['여행지 이야기', 'magazine.html?cat=destination'], ['에디터 추천', 'magazine.html?cat=editor'], ['카페 · 맛집', 'magazine.html?cat=cafe'], ['로컬 라이프스타일', 'magazine.html?cat=lifestyle']] },
 ];
 const HELP_MENU = { k: 'help', t: '고객센터', href: 'help.html', sub: [['공지사항', 'help.html#notice'], ['자주 묻는 질문', 'help.html#faq'], ['취소 · 환불 안내', 'help.html#refund'], ['1:1 문의', 'help.html#inquiry']] };
@@ -433,7 +434,7 @@ function header(nav) {
   <div class="topnote">결제는 현재 <b>테스트 모드</b>예요 · 실제 결제가 진행되지 않아요 · 가상 숙소 · 상품에는 <b>가상</b> 표시가 있어요 <a href="help.html#notice">자세히</a></div>
   <header class="hd"><div class="hd-in">
     <a href="index.html" class="logo logo-img" aria-label="WAVE Local 홈" translate="no"><img src="images/brand/wave-local-logo-horizontal.svg" alt="WAVE Local" width="1296" height="220" decoding="async"></a>
-    <nav class="gnb" aria-label="주 메뉴">${MENU.map((m) => `<div><a href="${m.href}" class="${nav === m.k ? 'on' : ''}">${m.t}</a><div class="sub">${m.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</div></div>`).join('')}</nav>
+    <nav class="gnb" aria-label="주 메뉴">${MENU.map((m) => `<div><a href="${m.href}" class="${nav === m.k ? 'on' : ''}${m.hot ? ' hot' : ''}"${m.ext ? ' target="_blank" rel="noopener"' : ''}>${m.t}</a><div class="sub">${m.sub.map(([t, h]) => `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`).join('')}</div></div>`).join('')}</nav>
     <div class="hd-r">
       <button class="tbtn" id="hdSearch" aria-label="통합 검색">${ICON.search}</button>
       <a class="tbtn hide-m" href="mypage.html#wishlist" aria-label="찜 목록">${ICON.heart}<span class="cnt" id="wishN" hidden>0</span></a>
@@ -444,7 +445,7 @@ function header(nav) {
   </div></header>
   <div class="drawer" id="drawer" aria-hidden="true"><div class="dim" data-dclose></div><div class="panel">
     <div class="p-hd"><a href="index.html" class="logo logo-sym" aria-label="WAVE Local 홈" translate="no"><img src="images/brand/wave-local-symbol.svg" alt="WAVE Local" width="942" height="616" decoding="async"></a><button class="icon-btn" data-dclose aria-label="닫기">×</button></div>
-    ${[...MENU, HELP_MENU].map((m) => `<details${nav === m.k ? ' open' : ''}><summary>${m.t}</summary>${m.sub.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</details>`).join('')}
+    ${[...MENU, HELP_MENU].map((m) => `<details${nav === m.k ? ' open' : ''}><summary>${m.t}</summary>${m.sub.map(([t, h]) => `<a href="${h}"${/^https?:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`).join('')}</details>`).join('')}
     <div class="p-ft" id="dAcct"></div>
   </div></div>
   <div class="search-ov" id="searchOv" role="dialog" aria-label="통합 검색"><div class="in">

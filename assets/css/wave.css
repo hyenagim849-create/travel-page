@@ -1458,3 +1458,38 @@ h1, h2, h3 { text-wrap: balance; }
   .pl-hero.art .ph.pa .pa-t b { font-size: 24px; }
   .pl-hero.art .ph.pa .pa-en { font-size: 16px; }
 }
+
+/* ---------- 홈 · 게임 & 쿠폰 ---------- */
+.gnb > div > a.hot { color: #d9553f; font-weight: 600; }
+.gnb > div > a.hot { padding-right: 36px; }
+.gnb > div > a.hot::before { content: "NEW"; position: absolute; top: 50%; transform: translateY(-50%); right: 0; font-size: 9px; letter-spacing: .08em; background: #d9553f; color: #fff; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+.h-game-sec { padding-top: 72px; }
+.h-game { display: grid; grid-template-columns: 1.15fr 1fr; gap: 44px; align-items: center; background: #f6efe3; border: 1px solid #eadcc6; border-radius: var(--r-panel, 28px); padding: 44px; }
+.h-game-k { font-size: 12px; letter-spacing: .2em; font-weight: 700; color: #d9553f; }
+.h-game h2 { margin-top: 10px; font-size: clamp(28px, 3.2vw, 42px); font-weight: 800; letter-spacing: -.03em; line-height: 1.2; color: var(--navy); }
+.h-game h2 em { font-style: normal; color: #d9553f; }
+.h-game-lead { margin-top: 14px; color: var(--muted); font-size: 16px; max-width: 520px; }
+.h-game-card { display: block; width: 100%; max-width: 520px; height: auto; margin-top: 22px; border: 6px solid #fff; outline: 1px solid #12283a; border-radius: 4px; box-shadow: 0 10px 24px rgba(18,40,58,.12); }
+.h-game-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 26px; }
+.h-btn.coral { background: #d9553f; color: #fff; height: 56px; padding: 0 30px; font-size: 16.5px; }
+.h-btn.coral:hover { background: #bf4330; }
+.h-game-sub { font-size: 13px; color: var(--muted); }
+.h-coupons { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.h-coupons li { position: relative; display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 16px; background: var(--navy); color: #fff; border-radius: 16px; padding: 18px 20px; }
+.h-coupons li::after { content: ""; position: absolute; left: 92px; top: 10px; bottom: 10px; border-left: 2px dashed rgba(255,255,255,.28); }
+.h-coupons b { font-family: var(--en); font-size: 40px; font-weight: 600; line-height: 1; color: #f08a74; text-align: center; }
+.h-coupons b small { font-family: var(--ko); font-size: 13px; margin-left: 2px; color: rgba(255,255,255,.7); }
+.h-coupons span { font-size: 15.5px; line-height: 1.45; color: rgba(255,255,255,.86); }
+.h-coupons strong { color: #fff; }
+.h-coupons li.top { background: #d9553f; }
+.h-coupons li.top b { color: #fff; }
+.h-coupons li.bonus { background: #2c6a8a; }
+.h-coupons li.bonus b { font-family: var(--ko); font-size: 18px; font-weight: 800; color: #fff; }
+@media (max-width: 900px) {
+  .h-game { grid-template-columns: 1fr; padding: 28px 22px; gap: 28px; }
+  .h-game-sec { padding-top: 56px; }
+  .h-coupons li { grid-template-columns: 66px 1fr; padding: 14px 16px; gap: 14px; }
+  .h-coupons li::after { left: 72px; }
+  .h-coupons b { font-size: 32px; }
+  .h-btn.coral { width: 100%; }
+}
