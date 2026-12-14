@@ -126,12 +126,12 @@ $('#main').innerHTML = `
 </div></section>
 
 <section class="h-sec h-film" aria-labelledby="fTitle"><div class="wrap"><div class="h-film-in">
-  <div class="h-film-v"><iframe src="https://www.youtube-nocookie.com/embed/qOWrN9LDvO0?rel=0" title="WAVE Local 브랜드 필름 (32초)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <div class="h-film-v"><iframe src="https://www.youtube-nocookie.com/embed/MJhUJVUqCNU?rel=0" title="WAVE Local 15초 홍보 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
   <div class="h-film-t">
-    <h2 id="fTitle">32초로 먼저 보는 강릉</h2>
+    <h2 id="fTitle">15초로 먼저 보는 강릉</h2>
     <p>경포의 소나무 숲, 안목의 커피, 300년 고택까지. 서울역에서 KTX로 약 2시간이고, 해변과 호수와 고택이 차로 20분 안에 모여 있어요.</p>
     <div class="h-film-links"><a class="h-btn light" href="destination.html?id=gangneung">강릉 여행 가이드</a><a class="h-link light" href="promo.html">시네마틱 영상</a><a class="h-link light" href="tour.html">스테이 소담 기획전</a></div>
-    <p class="h-credit">음악 Aomori Wings — The Mini Vandals (YouTube 오디오 보관함) · 사진 Pexels, 직접 준비한 사진</p>
+    <p class="h-credit">음악 Aomori Wings — The Mini Vandals (YouTube 오디오 보관함) · 사진 Pexels · 일부 장면 AI 이미지</p>
   </div>
 </div></div></section>
 
